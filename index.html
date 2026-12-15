@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="WorldStudio" />
+  <link rel="manifest" href="./WorldStudio/manifest.json" />
+  <link rel="apple-touch-icon" href="./WorldStudio/icons/icon-192.png" />
+  <title>WorldStudio</title>
+  <script>
+    (function () {
+      var qs = window.location.search || '';
+      var hs = window.location.hash || '';
+      window.location.replace('./WorldStudio/index.html' + qs + hs);
+    })();
+  </script>
+</head>
+<body style="background:#0d1016;color:#e6e8ee;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;">
+  <a href="./WorldStudio/index.html" style="color:#d4a853;text-decoration:none;font-weight:700;">WorldStudio 열기 &rarr;</a>
+</body>
+</html>

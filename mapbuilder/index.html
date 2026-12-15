@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MapBuilder" />
+  <meta name="theme-color" content="#111621" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./shared/app-icon-192.png" />
+  <link rel="icon" type="image/png" href="./shared/app-icon-192.png" />
+  <title>MapBuilder Suite — 세계관 지도 폴더 보관함</title>
+  <link rel="stylesheet" href="./shared/shared-style.css" />
+  <style>
+    html, body {
+      overflow: hidden;
+    }
+    .hub-body {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      overflow: hidden;
+      background: #0b0e14;
+    }
+    /* Left Folder Tree Explorer */
+    .hub-tree-sidebar {
+      width: 290px;
+      min-width: 290px;
+      background: #12161f;
+      border-right: 1px solid var(--ik-border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .hub-tree-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--ik-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 12.5px;
+      color: var(--ik-text);
+    }
+    .hub-tree-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .tree-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 9px;
+      border-radius: 6px;
+      color: var(--ik-text-sub);
+      font-size: 12.5px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.12s ease;
+    }
+    .tree-item:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--ik-text);
+    }
+    .tree-item.active {
+      background: var(--ik-gold-dim);
+      border-color: var(--ik-gold-border);
+      color: var(--ik-gold);
+      font-weight: 700;
+    }
+    .tree-item.drag-over {
+      border-color: #34d399;
+      background: rgba(16, 185, 129, 0.16);
+    }
+    .tree-children {
+      margin-left: 15px;
+      padding-left: 10px;
+      border-left: 1.5px solid #263145;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-top: 2px;
+      margin-bottom: 4px;
+    }
+    .tree-sub-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 5px;
+      color: var(--ik-text-sub);
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .tree-sub-item:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: #6ee7b7;
+    }
+    .tree-badge-cnt {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ik-text-muted);
+      background: #0d1118;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    /* Main Content Folder View */
+    .hub-main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 28px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .hub-folder-group {
+      background: #141923;
+      border: 1px solid var(--ik-border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.42);
+    }
+    .hub-main-card {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 16px 18px;
+      background: linear-gradient(180deg, #19202d 0%, #151b26 100%);
+      border-bottom: 1px solid var(--ik-border);
+    }
+    .hub-thumb-wrap {
+      width: 168px;
+      height: 116px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #0c1829;
+      border: 1px solid var(--ik-border-light);
+      flex-shrink: 0;
+      position: relative;
+      cursor: pointer;
+    }
+    .hub-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.2s ease;
+    }
+    .hub-thumb-wrap:hover img {
+      transform: scale(1.04);
+    }
+    .hub-thumb-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      background: radial-gradient(circle at 40% 35%, #234257, #112230);
+    }
+    .hub-card-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .hub-card-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .hub-card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ik-text);
+      margin: 0;
+      cursor: pointer;
+    }
+    .hub-card-title:hover {
+      color: var(--ik-gold);
+    }
+    .hub-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--ik-text-sub);
+      flex-wrap: wrap;
+    }
+    .hub-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    /* Sub-Maps Branch Area */
+    .hub-submaps-area {
+      padding: 14px 18px 18px 34px;
+      background: #10141d;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .hub-submaps-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ik-text-sub);
+      font-weight: 600;
+    }
+    .hub-submaps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 12px;
+      position: relative;
+      padding-left: 14px;
+      border-left: 2px solid #28354a;
+    }
+    .hub-sub-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      background: #171d29;
+      border: 1px solid var(--ik-border);
+      border-radius: 9px;
+      transition: all 0.14s ease;
+    }
+    .hub-sub-card:hover {
+      border-color: rgba(52, 211, 153, 0.55);
+      background: #1b2332;
+    }
+    .hub-sub-thumb {
+      width: 78px;
+      height: 58px;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #1b2c21;
+      border: 1px solid var(--ik-border);
+      flex-shrink: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hub-sub-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .hub-empty-box {
+      margin: 40px auto;
+      max-width: 520px;
+      background: #141a24;
+      border: 1px dashed var(--ik-border-light);
+      border-radius: 14px;
+      padding: 36px 28px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="ik-app">
+    <!-- ==================== Top Atlas Bar ==================== -->
+    <header class="ik-topbar" style="height:54px; min-height:54px; padding:0 18px;">
+      <div class="ik-topbar-left" style="gap:10px;">
+        <span style="font-size:16px; font-weight:800; letter-spacing:-0.01em;">MapBuilder Suite</span>
+        <span class="mb-brand-badge gold">세계관 아틀라스 폴더 보관함</span>
+      </div>
+
+      <div class="ik-topbar-center">
+        <input id="hubSearchInput" class="mb-input" type="text" placeholder="대륙 폴더 또는 하부 지도 검색..." style="max-width:320px; min-height:32px;" />
+      </div>
+
+      <div class="ik-topbar-right" style="gap:6px; flex-wrap:wrap;">
+        <button id="btnLanSyncStatus" class="mb-btn sm" title="아이패드 Wi-Fi 자동 동기화 상태 및 앱 배포 안내">동기화 안내</button>
+        <button id="btnExportBackupPack" class="mb-btn sm" title="외부 아이패드 ↔ PC 이동용 전체 편집 데이터 백업(.mbpack.json) 내보내기">백업 내보내기</button>
+        <button id="btnImportBackupPack" class="mb-btn sm" title="백업 파일(.mbpack.json) 또는 .wsmap 파일 가져오기">백업/파일 가져오기</button>
+        <button id="btnOpenStampPackModal" class="mb-btn sm">커스텀 스탬프</button>
+        <button id="btnNewStandaloneTown" class="mb-btn sm emerald">+ 새 단독 타운</button>
+        <button id="btnNewContinent" class="mb-btn sm primary">+ 새 메인 대륙 지도</button>
+      </div>
+    </header>
+
+    <!-- ==================== Folder Explorer + Hierarchy Cards ==================== -->
+    <div class="hub-body">
+      <!-- Left Folder Tree Sidebar -->
+      <aside class="hub-tree-sidebar">
+        <div class="hub-tree-header">
+          <span>📂 지도 계층 폴더 트리</span>
+          <span id="lblTotalMapCount" class="mb-section-subtitle">0개</span>
+        </div>
+        <div id="folderTreeContainer" class="hub-tree-scroll"></div>
+      </aside>
+
+      <!-- Right Main Folder & Sub-Maps View -->
+      <main id="hubMainList" class="hub-main"></main>
+    </div>
+  </div>
+
+  <!-- ==================== Modal 1: Create New Map / Sub-Map ==================== -->
+  <div id="createMapModal" class="mb-modal-backdrop">
+    <div class="mb-modal" style="max-width:460px;">
+      <div class="mb-modal-header">
+        <h3 id="createModalTitle" class="mb-modal-title">🌍 새 메인 대륙 지도 만들기</h3>
+        <button id="btnCloseCreateModal" class="mb-icon-btn">✕</button>
+      </div>
+      <div class="mb-modal-body">
+        <div class="mb-field">
+          <span class="mb-label">지도 이름</span>
+          <input id="inputNewMapTitle" class="mb-input" type="text" value="아스란 중앙 대륙" placeholder="지도 이름을 입력하세요" />
+        </div>
+
+        <!-- Sub-map Creation Mode Selector (Shown only when adding a Sub-Map under a Main Continent Folder!) -->
+        <div id="subMapModeSection" class="mb-field" style="display:none; margin-top:4px;">
+          <span class="mb-label" style="color:var(--ik-gold); font-weight:700;">하부 타운 초기 시작 방식</span>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:4px;">
+            <button id="btnHubSubFlat" type="button" class="ik-submode-btn active" style="min-height:76px; padding:8px;">
+              <span>🌱</span>
+              <strong style="color:var(--ik-text);">생으로 시작 (빈 평지)</strong>
+              <span style="font-size:10px; color:var(--ik-text-muted);">즉시 빈 평지 타운으로 입장</span>
+            </button>
+            <button id="btnHubSubTerrain" type="button" class="ik-submode-btn" style="min-height:76px; padding:8px;">
+              <span>🗺️</span>
+              <strong style="color:var(--ik-text);">대륙 지형 영역 지정</strong>
+              <span style="font-size:10px; color:var(--ik-text-muted);">메인 대륙을 열어 위치·영역 드래그</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="newMapHintText" class="mb-section-subtitle" style="line-height:1.5;">
+          빈 바다 상태에서 시작하며, 이 메인 대륙 폴더 아래에 여러 개의 하부 포털 타운 지도를 연결해 관리할 수 있습니다.
+        </div>
+      </div>
+      <div class="mb-modal-footer">
+        <button id="btnCancelCreateModal" class="mb-btn">취소</button>
+        <button id="btnConfirmCreateMap" class="mb-btn primary">지도 생성 및 열기 ➔</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Modal 2: Shared Custom PNG Stamp Pack Manager ==================== -->
+  <div id="stampManagerModal" class="mb-modal-backdrop">
+    <div class="mb-modal" style="max-width:540px;">
+      <div class="mb-modal-header">
+        <h3 class="mb-modal-title">🎨 공용 투명 PNG 스탬프 팩 관리 (IndexedDB)</h3>
+        <button id="btnCloseStampModal" class="mb-icon-btn">✕</button>
+      </div>
+      <div class="mb-modal-body">
+        <div class="mb-section-subtitle">
+          여기서 등록한 투명 PNG 스탬프는 <b>TerrainBuilder</b>와 <b>TownBuilder</b> 양쪽에서 모두 즉시 사용할 수 있습니다.
+        </div>
+        <div id="hubStampCats" class="mb-cat-pills"></div>
+        <div id="hubStampDropzone" class="mb-dropzone">
+          <strong style="color:var(--ik-gold);">[+ 내 투명 PNG 스탬프 파일 드래그 앤 드롭]</strong>
+          <span style="font-size:11px;">여러 장 동시 등록 가능</span>
+        </div>
+        <input id="hubStampFileInput" type="file" accept="image/png,image/webp,image/svg+xml" multiple style="display:none;" />
+        <div id="hubStampGrid" class="mb-stamp-grid" style="max-height:220px;"></div>
+      </div>
+      <div class="mb-modal-footer">
+        <button id="btnCloseStampModal2" class="mb-btn">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Offline Sequential Scripts -->
+  <script src="./shared/noise-math.js"></script>
+  <script src="./shared/asset-pack-stamps.js"></script>
+  <script src="./shared/stamp-db.js"></script>
+  <script src="./shared/wsmap-bridge.js"></script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var AutoSave = window.MapShared.AutoSave;
+      var ProjectRegistry = window.MapShared.ProjectRegistry;
+      var StampDB = window.MapShared.StampDB;
+      var WsMapBridge = window.MapShared.WsMapBridge;
+      var showToast = window.MapShared.showToast;
+
+      var allMaps = [];
+      var selectedFolderFilter = 'ALL'; // 'ALL' | 'STANDALONE' | '<continentId>'
+      var collapsedFolders = new Set();
+
+      // Modal Creation Context
+      var createContext = {
+        kind: 'terrain',    // 'terrain' | 'standalone_town' | 'sub_town'
+        parentId: null,
+        subMode: 'flat'     // 'flat' | 'terrain'
+      };
+
+      function formatTimeAgo(ts) {
+        if (!ts) return '';
+        var d = new Date(ts);
+        var pad = function (n) { return String(n).padStart(2, '0'); };
+        return d.getFullYear() + '.' + pad(d.getMonth() + 1) + '.' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+      }
+
+      function formatScale(sc) {
+        if (!sc) return '';
+        return sc.width + ' × ' + sc.height + ' ' + (sc.unit || 'km');
+      }
+
+      function getOpenUrlForMap(map) {
+        if (map.type === 'terrain') {
+          return './TerrainBuilder/terrain.html?map=' + encodeURIComponent(map.id);
+        }
+        if (map.portalId) {
+          var q = './TownBuilder/town.html?portal=' + encodeURIComponent(map.portalId);
+          if (map.parentId) q += '&parent=' + encodeURIComponent(map.parentId);
+          return q;
+        }
+        var tq = './TownBuilder/town.html?map=' + encodeURIComponent(map.id);
+        if (map.parentId) tq += '&parent=' + encodeURIComponent(map.parentId);
+        return tq;
+      }
+
+      /* ------------------------------------------------------------------
+       * 1. Render Left Folder Tree Explorer (Supports Drag & Drop Town -> Continent!)
+       * ------------------------------------------------------------------ */
+      function renderFolderTree() {
+        var wrap = document.getElementById('folderTreeContainer');
+        wrap.innerHTML = '';
+
+        var continents = allMaps.filter(function (m) { return m.type === 'terrain'; });
+        var standaloneTowns = allMaps.filter(function (m) { return m.type === 'town' && !m.parentId; });
+
+        document.getElementById('lblTotalMapCount').textContent = '총 ' + allMaps.length + '개';
+
+        // "All Maps" Root Item
+        var allRow = document.createElement('div');
+        allRow.className = 'tree-item' + (selectedFolderFilter === 'ALL' ? ' active' : '');
+        allRow.innerHTML = '<span>🗂️ 전체 세계관 지도 보기</span><span class="tree-badge-cnt">' + allMaps.length + '</span>';
+        allRow.addEventListener('click', function () {
+          selectedFolderFilter = 'ALL';
+          renderFolderTree();
+          renderMainFolderCards();
+        });
+        wrap.appendChild(allRow);
+
+        // Main Continent Folders + Nested Child Sub-Maps
+        continents.forEach(function (cont) {
+          var children = allMaps.filter(function (m) { return m.type === 'town' && m.parentId === cont.id; });
+          var isCollapsed = collapsedFolders.has(cont.id);
+
+          var folderRow = document.createElement('div');
+          folderRow.className = 'tree-item' + (selectedFolderFilter === cont.id ? ' active' : '');
+
+          var toggleArrow = document.createElement('span');
+          toggleArrow.textContent = isCollapsed ? '▶' : '▼';
+          toggleArrow.style.fontSize = '10px';
+          toggleArrow.style.width = '12px';
+          toggleArrow.addEventListener('click', function (e) {
+            e.stopPropagation();
+            if (isCollapsed) collapsedFolders.delete(cont.id);
+            else collapsedFolders.add(cont.id);
+            renderFolderTree();
+          });
+          folderRow.appendChild(toggleArrow);
+
+          var label = document.createElement('span');
+          label.style.flex = '1';
+          label.style.overflow = 'hidden';
+          label.style.textOverflow = 'ellipsis';
+          label.style.whiteSpace = 'nowrap';
+          label.textContent = '🌍 ' + cont.title;
+          folderRow.appendChild(label);
+
+          var badge = document.createElement('span');
+          badge.className = 'tree-badge-cnt';
+          badge.textContent = children.length;
+          folderRow.appendChild(badge);
+
+          // Allow dragging any town onto this Continent Folder to group it under this continent!
+          folderRow.addEventListener('dragover', function (e) {
+            e.preventDefault();
+            folderRow.classList.add('drag-over');
+          });
+          folderRow.addEventListener('dragleave', function () {
+            folderRow.classList.remove('drag-over');
+          });
+          folderRow.addEventListener('drop', async function (e) {
+            e.preventDefault();
+            folderRow.classList.remove('drag-over');
+            var draggedTownId = e.dataTransfer.getData('text/plain');
+            if (draggedTownId) {
+              await ProjectRegistry.moveTownToParent(draggedTownId, cont.id);
+              await refreshHub();
+              showToast('하부 타운을 [' + cont.title + '] 폴더 아래로 이동했습니다!', 'success');
+            }
+          });
+
+          folderRow.addEventListener('click', function () {
+            selectedFolderFilter = cont.id;
+            renderFolderTree();
+            renderMainFolderCards();
+          });
+          wrap.appendChild(folderRow);
+
+          if (!isCollapsed && children.length > 0) {
+            var childBox = document.createElement('div');
+            childBox.className = 'tree-children';
+            children.forEach(function (sub) {
+              var subRow = document.createElement('div');
+              subRow.className = 'tree-sub-item';
+              subRow.setAttribute('draggable', 'true');
+              subRow.innerHTML =
+                '<span>🏘️</span>' +
+                '<span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + sub.title + '</span>';
+              subRow.addEventListener('dragstart', function (e) {
+                e.dataTransfer.setData('text/plain', sub.id);
+              });
+              subRow.addEventListener('click', function () {
+                window.location.href = getOpenUrlForMap(sub);
+              });
+              childBox.appendChild(subRow);
+            });
+            wrap.appendChild(childBox);
+          }
+        });
+
+        // Standalone Towns Folder
+        if (standaloneTowns.length > 0) {
+          var stFolder = document.createElement('div');
+          stFolder.className = 'tree-item' + (selectedFolderFilter === 'STANDALONE' ? ' active' : '');
+          stFolder.style.marginTop = '6px';
+          stFolder.innerHTML = '<span>📁 독립 타운 지도</span><span class="tree-badge-cnt">' + standaloneTowns.length + '</span>';
+          stFolder.addEventListener('dragover', function (e) { e.preventDefault(); stFolder.classList.add('drag-over'); });
+          stFolder.addEventListener('dragleave', function () { stFolder.classList.remove('drag-over'); });
+          stFolder.addEventListener('drop', async function (e) {
+            e.preventDefault(); stFolder.classList.remove('drag-over');
+            var draggedId = e.dataTransfer.getData('text/plain');
+            if (draggedId) {
+              await ProjectRegistry.moveTownToParent(draggedId, null);
+              await refreshHub();
+              showToast('독립 타운 폴더로 분리했습니다.', 'info');
+            }
+          });
+          stFolder.addEventListener('click', function () {
+            selectedFolderFilter = 'STANDALONE';
+            renderFolderTree();
+            renderMainFolderCards();
+          });
+          wrap.appendChild(stFolder);
+
+          var stBox = document.createElement('div');
+          stBox.className = 'tree-children';
+          standaloneTowns.forEach(function (tw) {
+            var r = document.createElement('div');
+            r.className = 'tree-sub-item';
+            r.setAttribute('draggable', 'true');
+            r.innerHTML = '<span>🏘️</span><span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + tw.title + '</span>';
+            r.addEventListener('dragstart', function (e) { e.dataTransfer.setData('text/plain', tw.id); });
+            r.addEventListener('click', function () { window.location.href = getOpenUrlForMap(tw); });
+            stBox.appendChild(r);
+          });
+          wrap.appendChild(stBox);
+        }
+      }
+
+      /* ------------------------------------------------------------------
+       * 2. Render Right Main Folder Hierarchy Cards (Main Maps + Sub-Maps)
+       * ------------------------------------------------------------------ */
+      function renderMainFolderCards() {
+        var mainEl = document.getElementById('hubMainList');
+        mainEl.innerHTML = '';
+        var q = (document.getElementById('hubSearchInput').value || '').trim().toLowerCase();
+
+        var continents = allMaps.filter(function (m) { return m.type === 'terrain'; });
+        var standaloneTowns = allMaps.filter(function (m) { return m.type === 'town' && !m.parentId; });
+
+        if (allMaps.length === 0) {
+          var empty = document.createElement('div');
+          empty.className = 'hub-empty-box';
+          empty.innerHTML =
+            '<div style="font-size:42px;">🗺️</div>' +
+            '<h2 style="margin:0; font-size:18px;">아직 생성된 지도가 없습니다</h2>' +
+            '<div style="color:var(--ik-text-sub); font-size:13px; line-height:1.6;">' +
+            '<b>메인 대륙 지도(빈 바다)</b>를 먼저 만들고 그 아래에 포털 핀으로 <b>하부 타운 지도</b>들을 폴더처럼 연결하거나, <b>단독 타운 지도(빈 평지)</b>를 바로 만들 수 있습니다.' +
+            '</div>';
+          var btnRow = document.createElement('div');
+          btnRow.style.display = 'flex';
+          btnRow.style.gap = '10px';
+          btnRow.style.marginTop = '6px';
+
+          var b1 = document.createElement('button');
+          b1.className = 'mb-btn primary';
+          b1.textContent = '🌍 첫 메인 대륙 지도 만들기';
+          b1.addEventListener('click', function () { openCreateModal('terrain', null); });
+
+          var b2 = document.createElement('button');
+          b2.className = 'mb-btn emerald';
+          b2.textContent = '🏘️ 단독 타운 지도 만들기';
+          b2.addEventListener('click', function () { openCreateModal('standalone_town', null); });
+
+          btnRow.appendChild(b1);
+          btnRow.appendChild(b2);
+          empty.appendChild(btnRow);
+          mainEl.appendChild(empty);
+          return;
+        }
+
+        // Render Main Continent Folders
+        if (selectedFolderFilter !== 'STANDALONE') {
+          continents.forEach(function (cont) {
+            if (selectedFolderFilter !== 'ALL' && selectedFolderFilter !== cont.id) return;
+            var children = allMaps.filter(function (m) { return m.type === 'town' && m.parentId === cont.id; });
+
+            var matchesSelf = !q || cont.title.toLowerCase().indexOf(q) >= 0;
+            var matchingChildren = children.filter(function (c) { return !q || c.title.toLowerCase().indexOf(q) >= 0; });
+            if (q && !matchesSelf && matchingChildren.length === 0) return;
+
+            var group = document.createElement('section');
+            group.className = 'hub-folder-group';
+
+            // Main Continent Card Header
+            var card = document.createElement('div');
+            card.className = 'hub-main-card';
+
+            var thumbWrap = document.createElement('div');
+            thumbWrap.className = 'hub-thumb-wrap';
+            if (cont.thumbDataUrl) {
+              var img = document.createElement('img');
+              img.src = cont.thumbDataUrl;
+              img.alt = cont.title;
+              thumbWrap.appendChild(img);
+            } else {
+              thumbWrap.innerHTML = '<div class="hub-thumb-placeholder">🌍</div>';
+            }
+            thumbWrap.addEventListener('click', function () { window.location.href = getOpenUrlForMap(cont); });
+            card.appendChild(thumbWrap);
+
+            var info = document.createElement('div');
+            info.className = 'hub-card-info';
+
+            var titleRow = document.createElement('div');
+            titleRow.className = 'hub-card-title-row';
+            var titleH3 = document.createElement('h3');
+            titleH3.className = 'hub-card-title';
+            titleH3.textContent = '📂 ' + cont.title;
+            titleH3.addEventListener('click', function () { window.location.href = getOpenUrlForMap(cont); });
+            titleRow.appendChild(titleH3);
+
+            var typeBadge = document.createElement('span');
+            typeBadge.className = 'mb-brand-badge gold';
+            typeBadge.textContent = '메인 대륙 맵';
+            titleRow.appendChild(typeBadge);
+
+            var subCountBadge = document.createElement('span');
+            subCountBadge.className = 'mb-brand-badge emerald';
+            subCountBadge.textContent = '하부 맵 ' + children.length + '개';
+            titleRow.appendChild(subCountBadge);
+            info.appendChild(titleRow);
+
+            var metaRow = document.createElement('div');
+            metaRow.className = 'hub-meta-row';
+            metaRow.innerHTML =
+              '<span>📏 축척: <b>' + formatScale(cont.scale) + '</b></span>' +
+              '<span>🕒 최근 수정: ' + formatTimeAgo(cont.updatedAt) + '</span>';
+            info.appendChild(metaRow);
+
+            var actRow = document.createElement('div');
+            actRow.className = 'hub-actions';
+            actRow.style.marginTop = '4px';
+
+            var btnOpen = document.createElement('button');
+            btnOpen.className = 'mb-btn sm primary';
+            btnOpen.textContent = '⛰️ 대륙 맵 열기';
+            btnOpen.addEventListener('click', function () { window.location.href = getOpenUrlForMap(cont); });
+
+            var btnAddSub = document.createElement('button');
+            btnAddSub.className = 'mb-btn sm emerald';
+            btnAddSub.textContent = '＋ 하부 타운 추가';
+            btnAddSub.addEventListener('click', function () { openCreateModal('sub_town', cont.id); });
+
+            var btnWsSync = document.createElement('button');
+            btnWsSync.className = 'mb-btn sm gold';
+            btnWsSync.textContent = '🔗 WorldStudio 연동';
+            btnWsSync.title = '이 대륙과 연결된 모든 하부 타운을 WorldStudioMapBundle(.wsmap.json)로 내보내거나 실시간 전송합니다';
+            btnWsSync.addEventListener('click', function () {
+              WsMapBridge.openWorldStudioSyncModal({ rootStorageKey: cont.id });
+            });
+
+            var btnRename = document.createElement('button');
+            btnRename.className = 'mb-btn sm';
+            btnRename.textContent = '✏️ 이름 변경';
+            btnRename.addEventListener('click', async function () {
+              var next = prompt('메인 대륙 지도 새 이름:', cont.title);
+              if (next && next.trim()) {
+                await ProjectRegistry.renameMap(cont.id, next.trim());
+                await refreshHub();
+              }
+            });
+
+            var btnDel = document.createElement('button');
+            btnDel.className = 'mb-btn sm danger';
+            btnDel.textContent = '🗑 삭제';
+            btnDel.addEventListener('click', async function () {
+              var msg = children.length > 0
+                ? ('[' + cont.title + '] 대륙 폴더와 연결된 하부 타운 ' + children.length + '개를 모두 삭제할까요?')
+                : ('[' + cont.title + '] 지도를 삭제할까요?');
+              if (confirm(msg)) {
+                await ProjectRegistry.deleteMap(cont.id);
+                if (selectedFolderFilter === cont.id) selectedFolderFilter = 'ALL';
+                await refreshHub();
+                showToast('지도가 삭제되었습니다.', 'info');
+              }
+            });
+
+            actRow.appendChild(btnOpen);
+            actRow.appendChild(btnAddSub);
+            actRow.appendChild(btnWsSync);
+            actRow.appendChild(btnRename);
+            actRow.appendChild(btnDel);
+            info.appendChild(actRow);
+
+            card.appendChild(info);
+            group.appendChild(card);
+
+            // Indented Sub-Maps List underneath Main Continent
+            var subArea = document.createElement('div');
+            subArea.className = 'hub-submaps-area';
+
+            var dispChildren = q ? matchingChildren : children;
+            if (dispChildren.length === 0) {
+              subArea.innerHTML =
+                '<div style="font-size:12px; color:var(--ik-text-muted); display:flex; align-items:center; justify-content:space-between;">' +
+                '<span>┗ 연결된 하부 타운 맵이 없습니다. 대륙 안에서 <b>🌀 하위지도 포털 핀</b>을 찍거나 우측 버튼으로 추가하세요.</span>' +
+                '</div>';
+            } else {
+              var subHeader = document.createElement('div');
+              subHeader.className = 'hub-submaps-header';
+              subHeader.innerHTML = '<span>┗ 📂 연결된 하부 타운 / 거점 맵 (' + dispChildren.length + ')</span>';
+              subArea.appendChild(subHeader);
+
+              var subGrid = document.createElement('div');
+              subGrid.className = 'hub-submaps-grid';
+              dispChildren.forEach(function (sub) {
+                subGrid.appendChild(buildSubMapCardEl(sub));
+              });
+              subArea.appendChild(subGrid);
+            }
+
+            group.appendChild(subArea);
+            mainEl.appendChild(group);
+          });
+        }
+
+        // Render Standalone Towns Folder Section
+        if ((selectedFolderFilter === 'ALL' || selectedFolderFilter === 'STANDALONE') && standaloneTowns.length > 0) {
+          var filtTowns = standaloneTowns.filter(function (t) { return !q || t.title.toLowerCase().indexOf(q) >= 0; });
+          if (filtTowns.length > 0) {
+            var stGroup = document.createElement('section');
+            stGroup.className = 'hub-folder-group';
+            var stArea = document.createElement('div');
+            stArea.className = 'hub-submaps-area';
+            stArea.style.paddingLeft = '18px';
+            stArea.innerHTML = '<div class="hub-submaps-header"><span style="font-size:14px; color:var(--ik-text);">📁 독립 타운 지도 (상위 대륙 미지정 · 좌측 트리로 드래그하여 대륙에 편입 가능)</span></div>';
+            var stGrid = document.createElement('div');
+            stGrid.className = 'hub-submaps-grid';
+            stGrid.style.borderLeft = 'none';
+            stGrid.style.paddingLeft = '0';
+            filtTowns.forEach(function (tw) { stGrid.appendChild(buildSubMapCardEl(tw)); });
+            stArea.appendChild(stGrid);
+            stGroup.appendChild(stArea);
+            mainEl.appendChild(stGroup);
+          }
+        }
+      }
+
+      function buildSubMapCardEl(sub) {
+        var card = document.createElement('div');
+        card.className = 'hub-sub-card';
+        card.setAttribute('draggable', 'true');
+        card.addEventListener('dragstart', function (e) { e.dataTransfer.setData('text/plain', sub.id); });
+
+        var th = document.createElement('div');
+        th.className = 'hub-sub-thumb';
+        if (sub.thumbDataUrl) {
+          var im = document.createElement('img');
+          im.src = sub.thumbDataUrl;
+          im.alt = sub.title;
+          th.appendChild(im);
+        } else {
+          th.innerHTML = '<span style="font-size:20px;">🏘️</span>';
+        }
+        th.addEventListener('click', function () { window.location.href = getOpenUrlForMap(sub); });
+        card.appendChild(th);
+
+        var body = document.createElement('div');
+        body.style.flex = '1';
+        body.style.minWidth = '0';
+        body.style.display = 'flex';
+        body.style.flexDirection = 'column';
+        body.style.gap = '4px';
+
+        var modeBadge = sub.initMode === 'terrain' ? '지형기반' : '빈평지';
+        body.innerHTML =
+          '<div style="font-weight:700; font-size:13px; color:var(--ik-text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer;" class="sub-title-link">🏘️ ' + sub.title + '</div>' +
+          '<div style="font-size:11px; color:var(--ik-text-sub);">' + modeBadge + ' · ' + formatScale(sub.scale) + '</div>';
+
+        body.querySelector('.sub-title-link').addEventListener('click', function () {
+          window.location.href = getOpenUrlForMap(sub);
+        });
+
+        var btns = document.createElement('div');
+        btns.style.display = 'flex';
+        btns.style.gap = '5px';
+        btns.style.marginTop = '2px';
+
+        var openB = document.createElement('button');
+        openB.className = 'mb-btn sm emerald';
+        openB.style.minHeight = '24px';
+        openB.style.padding = '2px 8px';
+        openB.textContent = '열기 ➔';
+        openB.addEventListener('click', function () { window.location.href = getOpenUrlForMap(sub); });
+
+        var renB = document.createElement('button');
+        renB.className = 'mb-btn sm';
+        renB.style.minHeight = '24px';
+        renB.style.padding = '2px 6px';
+        renB.textContent = '✏️';
+        renB.title = '이름 변경';
+        renB.addEventListener('click', async function () {
+          var n = prompt('타운 지도 새 이름:', sub.title);
+          if (n && n.trim()) {
+            await ProjectRegistry.renameMap(sub.id, n.trim());
+            await refreshHub();
+          }
+        });
+
+        var delB = document.createElement('button');
+        delB.className = 'mb-btn sm danger';
+        delB.style.minHeight = '24px';
+        delB.style.padding = '2px 6px';
+        delB.textContent = '🗑';
+        delB.title = '타운 삭제';
+        delB.addEventListener('click', async function () {
+          if (confirm('[' + sub.title + '] 타운 지도를 삭제할까요?')) {
+            await ProjectRegistry.deleteMap(sub.id);
+            await refreshHub();
+          }
+        });
+
+        btns.appendChild(openB);
+        if (!sub.parentId) {
+          var wsB = document.createElement('button');
+          wsB.className = 'mb-btn sm gold';
+          wsB.style.minHeight = '24px';
+          wsB.style.padding = '2px 7px';
+          wsB.textContent = '🔗 WS';
+          wsB.title = 'WorldStudio 연동';
+          wsB.addEventListener('click', function () {
+            WsMapBridge.openWorldStudioSyncModal({ rootStorageKey: sub.id });
+          });
+          btns.appendChild(wsB);
+        }
+        btns.appendChild(renB);
+        btns.appendChild(delB);
+        body.appendChild(btns);
+        card.appendChild(body);
+        return card;
+      }
+
+      /* ------------------------------------------------------------------
+       * 3. Create New Continent / Sub-Town / Standalone Town Modal Logic
+       * ------------------------------------------------------------------ */
+      var createModal = document.getElementById('createMapModal');
+
+      function openCreateModal(kind, parentId) {
+        createContext.kind = kind;
+        createContext.parentId = parentId || null;
+        createContext.subMode = 'flat';
+
+        var titleEl = document.getElementById('createModalTitle');
+        var inputEl = document.getElementById('inputNewMapTitle');
+        var subSec = document.getElementById('subMapModeSection');
+        var hintEl = document.getElementById('newMapHintText');
+
+        if (kind === 'terrain') {
+          titleEl.textContent = '🌍 새 메인 대륙 지도 만들기';
+          inputEl.value = '신규 대륙 #' + (allMaps.filter(function (m) { return m.type === 'terrain'; }).length + 1);
+          subSec.style.display = 'none';
+          hintEl.textContent = '아무것도 없는 빈 바다에서 시작하며, 생성된 메인 대륙 폴더 아래에 여러 하부 타운 지도를 연결할 수 있습니다.';
+        } else if (kind === 'sub_town') {
+          var parentMap = allMaps.find(function (m) { return m.id === parentId; });
+          titleEl.textContent = '🏘️ [' + (parentMap ? parentMap.title : '대륙') + '] 하부 타운 추가';
+          inputEl.value = '하부 거점 마을 #' + (allMaps.filter(function (m) { return m.parentId === parentId; }).length + 1);
+          subSec.style.display = 'flex';
+          setSubModeUI('flat');
+        } else {
+          titleEl.textContent = '🏘️ 새 단독 타운 지도 만들기';
+          inputEl.value = '단독 개척 마을 #' + (allMaps.filter(function (m) { return m.type === 'town'; }).length + 1);
+          subSec.style.display = 'none';
+          hintEl.textContent = '상위 대륙 없이 깨끗한 빈 평지(500 × 375 m)에서 바로 마을 지도를 제작합니다.';
+        }
+
+        createModal.classList.add('open');
+        setTimeout(function () { inputEl.focus(); inputEl.select(); }, 40);
+      }
+
+      function setSubModeUI(mode) {
+        createContext.subMode = mode;
+        document.getElementById('btnHubSubFlat').classList.toggle('active', mode === 'flat');
+        document.getElementById('btnHubSubTerrain').classList.toggle('active', mode === 'terrain');
+        document.getElementById('newMapHintText').textContent = mode === 'flat'
+          ? '대륙 폴더 아래에 깨끗한 빈 평지 타운을 즉시 등록하고 타운 빌더로 이동합니다.'
+          : '상위 대륙 지도를 열어 원하는 해안/강 위치에 포털 핀과 지형 영역을 드래그로 지정합니다.';
+      }
+
+      document.getElementById('btnHubSubFlat').addEventListener('click', function () { setSubModeUI('flat'); });
+      document.getElementById('btnHubSubTerrain').addEventListener('click', function () { setSubModeUI('terrain'); });
+
+      function closeCreateModal() { createModal.classList.remove('open'); }
+      document.getElementById('btnCloseCreateModal').addEventListener('click', closeCreateModal);
+      document.getElementById('btnCancelCreateModal').addEventListener('click', closeCreateModal);
+
+      document.getElementById('btnConfirmCreateMap').addEventListener('click', async function () {
+        var title = document.getElementById('inputNewMapTitle').value.trim() || '새 지도';
+
+        if (createContext.kind === 'terrain') {
+          var newContId = 'terrain_' + Date.now();
+          await ProjectRegistry.upsertMap({
+            id: newContId,
+            storageKey: newContId,
+            type: 'terrain',
+            parentId: null,
+            title: title,
+            scale: { width: 20000, height: 15000, unit: 'km' }
+          });
+          window.location.href = './TerrainBuilder/terrain.html?map=' + encodeURIComponent(newContId) + '&title=' + encodeURIComponent(title);
+
+        } else if (createContext.kind === 'sub_town') {
+          if (createContext.subMode === 'terrain') {
+            // Jump to parent continent in Portal Pin placement mode!
+            window.location.href = './TerrainBuilder/terrain.html?map=' + encodeURIComponent(createContext.parentId) + '&action=newPortal';
+          } else {
+            var portalId = 'portal_' + Date.now();
+            var subMapId = 'town_portal_' + portalId;
+            await AutoSave.save('portal_init_' + portalId, {
+              portalId: portalId,
+              parentId: createContext.parentId,
+              title: title,
+              initMode: 'flat',
+              scale: { width: 500, height: 375, unit: 'm' }
+            });
+            // Also register pin at center of parent continent if saved
+            var pRec = await AutoSave.load(createContext.parentId);
+            if (pRec && pRec.data) {
+              pRec.data.presetPins = pRec.data.presetPins || [];
+              pRec.data.presetPins.push({
+                portalId: portalId,
+                name: title,
+                x: 0.5,
+                y: 0.5,
+                pinType: 'portal',
+                tag: '마을',
+                initMode: 'flat',
+                subScale: { width: 500, height: 375, unit: 'm' }
+              });
+              await AutoSave.save(createContext.parentId, pRec.data);
+            }
+            await ProjectRegistry.upsertMap({
+              id: subMapId,
+              storageKey: subMapId,
+              type: 'town',
+              parentId: createContext.parentId,
+              portalId: portalId,
+              initMode: 'flat',
+              title: title,
+              scale: { width: 500, height: 375, unit: 'm' }
+            });
+            window.location.href = './TownBuilder/town.html?portal=' + encodeURIComponent(portalId) + '&parent=' + encodeURIComponent(createContext.parentId);
+          }
+
+        } else {
+          var newTownId = 'town_' + Date.now();
+          await ProjectRegistry.upsertMap({
+            id: newTownId,
+            storageKey: newTownId,
+            type: 'town',
+            parentId: null,
+            initMode: 'flat',
+            title: title,
+            scale: { width: 500, height: 375, unit: 'm' }
+          });
+          window.location.href = './TownBuilder/town.html?map=' + encodeURIComponent(newTownId) + '&title=' + encodeURIComponent(title);
+        }
+      });
+
+      document.getElementById('btnNewContinent').addEventListener('click', function () { openCreateModal('terrain', null); });
+      document.getElementById('btnNewStandaloneTown').addEventListener('click', function () { openCreateModal('standalone_town', null); });
+      document.getElementById('hubSearchInput').addEventListener('input', renderMainFolderCards);
+
+      var LanSync = window.MapShared.LanSync;
+      var BackupPack = window.MapShared.BackupPack;
+
+      function updateLanBadgeUI(st) {
+        var btn = document.getElementById('btnLanSyncStatus');
+        if (!btn) return;
+        if (st && st.active) {
+          btn.textContent = '● Wi-Fi 동기화 ON';
+          btn.style.borderColor = 'rgba(52, 211, 153, 0.55)';
+          btn.style.color = '#6ee7b7';
+        } else {
+          btn.textContent = '단독/아이패드 안내';
+          btn.style.borderColor = '';
+          btn.style.color = '';
+        }
+      }
+
+      document.getElementById('btnLanSyncStatus').addEventListener('click', function () {
+        if (LanSync) LanSync.openInfoModal(refreshHub);
+      });
+
+      document.getElementById('btnExportBackupPack').addEventListener('click', async function () {
+        try {
+          var scope = (selectedFolderFilter && selectedFolderFilter !== 'ALL' && selectedFolderFilter !== 'STANDALONE')
+            ? selectedFolderFilter
+            : 'ALL';
+          var res = await BackupPack.exportBackup(scope);
+          showToast('편집 백업 패키지(' + res.mapCount + '개 지도)를 저장했습니다: ' + res.filename, 'success');
+        } catch (err) {
+          showToast('백업 내보내기 오류: ' + (err.message || err), 'error');
+        }
+      });
+
+      // Import external .mbpack.json OR .wsmap.json directly into Library!
+      document.getElementById('btnImportBackupPack').addEventListener('click', function () {
+        var input = document.createElement('input');
+        input.type = 'file';
+        input.accept = '.json,.mbpack.json,.wsmap.json,application/json';
+        input.style.display = 'none';
+        document.body.appendChild(input);
+        input.addEventListener('change', function () {
+          var f = input.files && input.files[0];
+          document.body.removeChild(input);
+          if (!f) return;
+          var reader = new FileReader();
+          reader.onload = async function () {
+            try {
+              var parsed = JSON.parse(reader.result);
+              if (parsed && parsed.format === BackupPack.FORMAT) {
+                var bk = await BackupPack.importBackupObject(parsed);
+                await refreshHub();
+                showToast('백업 패키지(지도 ' + bk.mapCount + '개)를 보관함에 복원했습니다!', 'success');
+                return;
+              }
+              if (parsed && parsed.format === WsMapBridge.BUNDLE_FORMAT && WsMapBridge.importBundleIntoLibrary) {
+                var bRes = await WsMapBridge.importBundleIntoLibrary(parsed);
+                await refreshHub();
+                showToast('[' + bRes.title + '] 번들(하부 타운 ' + bRes.childCount + '개 포함)을 가져왔습니다!', 'success');
+                return;
+              }
+              var loaded = await WsMapBridge.importWsMapData(parsed);
+              var pkg = loaded.pkg;
+              var thumbC = document.createElement('canvas');
+              thumbC.width = 320; thumbC.height = 240;
+              if (loaded.image) thumbC.getContext('2d').drawImage(loaded.image, 0, 0, 320, 240);
+              var thumbUrl = thumbC.toDataURL('image/jpeg', 0.82);
+
+              if (pkg.builderType === 'terrain' && pkg.terrainField) {
+                var newId = 'terrain_' + Date.now();
+                var dec = WsMapBridge.decodeTerrainField(pkg.terrainField);
+                var full = WsMapBridge.cropTerrainSubRegion(dec, pkg.scale, { x: 0, y: 0, w: 1, h: 1, lockTargetGrid: true }, 800, 600);
+                await AutoSave.save(newId, {
+                  title: pkg.title || '가져온 대륙',
+                  scale: pkg.scale || { width: 20000, height: 15000, unit: 'km' },
+                  thumbDataUrl: thumbUrl,
+                  seaLevel: full.seaLevel,
+                  elevGrid: full.elevGrid,
+                  biomeIdGrid: full.biomeIdGrid,
+                  rivers: (dec.rivers || []).map(function (rv, idx) {
+                    return { id: 'rv-' + idx, widthPx: (rv.widthRatio || 0.005) * 1600, tapered: true, points: rv.points.map(function (p) { return { x: p[0] * 1600, y: p[1] * 1200 }; }), branches: [] };
+                  }),
+                  presetPins: pkg.presetPins || [],
+                  presetPolygons: pkg.presetPolygons || []
+                });
+                await ProjectRegistry.upsertMap({
+                  id: newId, storageKey: newId, type: 'terrain', parentId: null,
+                  title: pkg.title || '가져온 대륙', scale: pkg.scale, thumbDataUrl: thumbUrl
+                });
+                await refreshHub();
+                showToast('[' + pkg.title + '] 대륙 지도를 보관함에 가져왔습니다!', 'success');
+              } else {
+                var tid = 'town_' + Date.now();
+                await ProjectRegistry.upsertMap({
+                  id: tid, storageKey: tid, type: 'town', parentId: null,
+                  title: pkg.title || '가져온 타운', scale: pkg.scale || { width: 500, height: 375, unit: 'm' }, thumbDataUrl: thumbUrl
+                });
+                await refreshHub();
+                showToast('[' + pkg.title + '] 타운 지도를 보관함에 등록했습니다!', 'success');
+              }
+            } catch (err) {
+              showToast('파일 가져오기 실패: ' + (err.message || err), 'error');
+            }
+          };
+          reader.readAsText(f, 'utf-8');
+        });
+        input.click();
+      });
+
+      /* ------------------------------------------------------------------
+       * 4. Shared Stamp Pack Manager Modal
+       * ------------------------------------------------------------------ */
+      var stampModal = document.getElementById('stampManagerModal');
+      var activeStampCat = 'all';
+
+      function renderHubStampManager() {
+        var catEl = document.getElementById('hubStampCats');
+        catEl.innerHTML = '';
+        [{ id: 'all', shortLabel: '전체' }].concat(StampDB.getCategories()).forEach(function (c) {
+          var b = document.createElement('button');
+          b.className = 'mb-cat-pill' + (activeStampCat === c.id ? ' active' : '');
+          b.textContent = c.shortLabel;
+          b.addEventListener('click', function () { activeStampCat = c.id; renderHubStampManager(); });
+          catEl.appendChild(b);
+        });
+
+        var gridEl = document.getElementById('hubStampGrid');
+        gridEl.innerHTML = '';
+        StampDB.getAllStamps({ category: activeStampCat }).forEach(function (st) {
+          var card = document.createElement('div');
+          card.className = 'mb-stamp-card';
+          if (st.isCustom) {
+            var del = document.createElement('button');
+            del.className = 'mb-stamp-del';
+            del.textContent = '✕';
+            del.addEventListener('click', async function (e) {
+              e.stopPropagation();
+              await StampDB.deleteCustomStamp(st.id);
+              renderHubStampManager();
+            });
+            card.appendChild(del);
+          }
+          var im = document.createElement('img');
+          im.className = 'mb-stamp-thumb';
+          im.src = st.thumbUrl;
+          card.appendChild(im);
+          var nm = document.createElement('div');
+          nm.className = 'mb-stamp-name';
+          nm.textContent = st.name;
+          card.appendChild(nm);
+          gridEl.appendChild(card);
+        });
+      }
+
+      document.getElementById('btnOpenStampPackModal').addEventListener('click', function () {
+        renderHubStampManager();
+        stampModal.classList.add('open');
+      });
+      document.getElementById('btnCloseStampModal').addEventListener('click', function () { stampModal.classList.remove('open'); });
+      document.getElementById('btnCloseStampModal2').addEventListener('click', function () { stampModal.classList.remove('open'); });
+
+      StampDB.bindDropzone(
+        document.getElementById('hubStampDropzone'),
+        document.getElementById('hubStampFileInput'),
+        function () { return activeStampCat === 'all' ? 'prop' : activeStampCat; },
+        function (added) {
+          if (added && added.length > 0) {
+            renderHubStampManager();
+            showToast('커스텀 스탬프 ' + added.length + '종이 공용 라이브러리에 저장되었습니다!', 'success');
+          }
+        }
+      );
+
+      /* ------------------------------------------------------------------
+       * 5. Boot Atlas Hub
+       * ------------------------------------------------------------------ */
+      async function refreshHub() {
+        allMaps = await ProjectRegistry.getAllMaps();
+        allMaps.sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
+        renderFolderTree();
+        renderMainFolderCards();
+      }
+
+      (async function boot() {
+        if (LanSync) {
+          LanSync.onStatusChange(updateLanBadgeUI);
+          var st = await LanSync.init();
+          updateLanBadgeUI(st);
+          if (st.active) {
+            await AutoSave.syncWithServer();
+          }
+          window.addEventListener('focus', async function () {
+            if (LanSync.isActive()) {
+              await AutoSave.syncWithServer();
+              await refreshHub();
+            }
+          });
+        }
+        await StampDB.init();
+        await refreshHub();
+      })();
+    })();
+  </script>
+</body>
+</html>

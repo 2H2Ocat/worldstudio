@@ -1,0 +1,2067 @@
+/* ============================================================================
+ * MapBuilder Suite — Shared Dark Studio UI Stylesheet (shared-style.css)
+ * Compatible with offline file:// execution (zero external CDN dependencies)
+ * Optimized for PC (Mouse/Keyboard) & iPad (Touch / Apple Pencil)
+ * ============================================================================ */
+
+:root {
+  /* Core Studio Surfaces */
+  --bg-app: #0b0f15;
+  --bg-topbar: #111722;
+  --bg-panel: #141b26;
+  --bg-panel-alt: #192231;
+  --bg-elevated: #1f2a3c;
+  --bg-input: #0d131c;
+  --bg-canvas: #070a0f;
+  --bg-hover: rgba(255, 255, 255, 0.055);
+  --bg-active: rgba(59, 130, 246, 0.16);
+
+  /* Borders & Dividers */
+  --border-subtle: #232f42;
+  --border-default: #2e3d56;
+  --border-strong: #415678;
+  --border-focus: #60a5fa;
+
+  /* Text Palette */
+  --text-primary: #e6edf6;
+  --text-secondary: #9fb0c7;
+  --text-muted: #687a94;
+  --text-inverse: #090d14;
+
+  /* Accent Colors (Cartographic Brass, Ocean Blue, Biome Emerald, Coral) */
+  --accent: #3b82f6;
+  --accent-hover: #2563eb;
+  --accent-soft: rgba(59, 130, 246, 0.18);
+  --accent-gold: #f59e0b;
+  --accent-gold-soft: rgba(245, 158, 11, 0.18);
+  --accent-emerald: #10b981;
+  --accent-emerald-soft: rgba(16, 185, 129, 0.18);
+  --accent-purple: #8b5cf6;
+  --accent-danger: #ef4444;
+  --accent-danger-soft: rgba(239, 68, 68, 0.16);
+
+  /* Dimensions */
+  --topbar-height: 52px;
+  --left-panel-width: 310px;
+  --right-panel-width: 300px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* Shadows */
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.68);
+
+  /* Typography */
+  --font-sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, "SFMono-Regular", monospace;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--bg-app);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.45;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+input, textarea, select {
+  user-select: text;
+  -webkit-user-select: text;
+  font-family: inherit;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-default);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
+
+/* ============================================================================
+ * 1. Main Studio Layout Shell (.mb-app)
+ * ============================================================================ */
+.mb-app {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--bg-app);
+}
+
+/* Top Header Bar */
+.mb-topbar {
+  height: var(--topbar-height);
+  min-height: var(--topbar-height);
+  background: var(--bg-topbar);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  gap: 12px;
+  z-index: 30;
+}
+
+.mb-topbar-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mb-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.mb-brand-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--accent-soft);
+  color: #7cb4ff;
+  border: 1px solid rgba(96, 165, 250, 0.35);
+}
+
+.mb-brand-badge.gold {
+  background: var(--accent-gold-soft);
+  color: #fbbf24;
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.mb-brand-badge.emerald {
+  background: var(--accent-emerald-soft);
+  color: #34d399;
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.mb-divider-v {
+  width: 1px;
+  height: 24px;
+  background: var(--border-subtle);
+  margin: 0 4px;
+  flex-shrink: 0;
+}
+
+/* Title & Scale Inline Inputs */
+.mb-title-input {
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  width: 200px;
+  transition: border-color 0.15s ease;
+}
+
+.mb-title-input:focus {
+  outline: none;
+  border-color: var(--border-focus);
+}
+
+.mb-scale-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 4px 8px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.mb-scale-pill input {
+  width: 58px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-default);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-align: right;
+  padding: 1px 2px;
+}
+
+.mb-scale-pill input:focus {
+  outline: none;
+  border-bottom-color: var(--border-focus);
+}
+
+.mb-scale-pill select {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-default);
+  color: var(--text-primary);
+  border-radius: 4px;
+  font-size: 11px;
+  padding: 1px 4px;
+}
+
+/* Workspace 3-Column Body */
+.mb-workspace {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ============================================================================
+ * 2. Left Toolbox & Right Layer/Inspector Panels
+ * ============================================================================ */
+.mb-left-panel {
+  width: var(--left-panel-width);
+  min-width: var(--left-panel-width);
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  z-index: 20;
+}
+
+.mb-right-panel {
+  width: var(--right-panel-width);
+  min-width: var(--right-panel-width);
+  background: var(--bg-panel);
+  border-left: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  z-index: 20;
+}
+
+.mb-panel-tabs {
+  display: flex;
+  background: var(--bg-topbar);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 4px 6px 0;
+  gap: 4px;
+}
+
+.mb-panel-tab {
+  flex: 1;
+  background: transparent;
+  border: 1px solid transparent;
+  border-bottom: none;
+  color: var(--text-secondary);
+  padding: 8px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  cursor: pointer;
+  transition: all 0.14s ease;
+  text-align: center;
+  min-height: 36px;
+}
+
+.mb-panel-tab:hover {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+
+.mb-panel-tab.active {
+  background: var(--bg-panel);
+  color: #7cb4ff;
+  border-color: var(--border-subtle);
+}
+
+.mb-panel-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mb-section {
+  background: var(--bg-panel-alt);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mb-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.mb-section-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: 0.01em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.mb-section-subtitle {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* ============================================================================
+ * 3. Buttons, Tool Grid, Sliders, Toggles & Inputs
+ * ============================================================================ */
+.mb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.06s ease;
+  white-space: nowrap;
+}
+
+.mb-btn:hover {
+  background: #28364d;
+  border-color: var(--border-strong);
+}
+
+.mb-btn:active {
+  transform: translateY(1px);
+}
+
+.mb-btn.primary {
+  background: var(--accent);
+  border-color: #60a5fa;
+  color: #ffffff;
+}
+
+.mb-btn.primary:hover {
+  background: var(--accent-hover);
+}
+
+.mb-btn.gold {
+  background: rgba(245, 158, 11, 0.2);
+  border-color: rgba(245, 158, 11, 0.55);
+  color: #fcd34d;
+}
+
+.mb-btn.gold:hover {
+  background: rgba(245, 158, 11, 0.3);
+}
+
+.mb-btn.emerald {
+  background: rgba(16, 185, 129, 0.2);
+  border-color: rgba(16, 185, 129, 0.5);
+  color: #6ee7b7;
+}
+
+.mb-btn.emerald:hover {
+  background: rgba(16, 185, 129, 0.3);
+}
+
+.mb-btn.danger {
+  background: var(--accent-danger-soft);
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+}
+
+.mb-btn.sm {
+  min-height: 28px;
+  padding: 3px 8px;
+  font-size: 11px;
+}
+
+.mb-btn.block {
+  width: 100%;
+}
+
+.mb-btn.active {
+  background: var(--bg-active);
+  border-color: var(--border-focus);
+  color: #93c5fd;
+}
+
+.mb-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.12s ease;
+}
+
+.mb-icon-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  border-color: var(--border-subtle);
+}
+
+.mb-icon-btn.active {
+  background: var(--bg-active);
+  color: #7cb4ff;
+  border-color: rgba(96, 165, 250, 0.4);
+}
+
+/* Tool Palette Grid */
+.mb-tool-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.mb-tool-grid.cols-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.mb-tool-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 52px;
+  padding: 7px 6px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+  text-align: center;
+}
+
+.mb-tool-btn .tool-icon {
+  font-size: 17px;
+  line-height: 1;
+}
+
+.mb-tool-btn:hover {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border-color: var(--border-default);
+}
+
+.mb-tool-btn.active {
+  background: var(--bg-active);
+  border-color: var(--border-focus);
+  color: #93c5fd;
+  box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.25);
+}
+
+/* Form Controls & Sliders */
+.mb-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mb-field-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mb-label {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.mb-val {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #93c5fd;
+  background: var(--bg-input);
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--border-subtle);
+}
+
+.mb-input, .mb-select, .mb-textarea {
+  width: 100%;
+  background: var(--bg-input);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  padding: 6px 9px;
+  font-size: 12px;
+  min-height: 34px;
+}
+
+.mb-input:focus, .mb-select:focus, .mb-textarea:focus {
+  outline: none;
+  border-color: var(--border-focus);
+}
+
+input[type="range"].mb-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  outline: none;
+  margin: 4px 0;
+}
+
+input[type="range"].mb-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #60a5fa;
+  border: 2px solid #0b0f15;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+}
+
+/* Toggle Switch Row */
+.mb-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 30px;
+  cursor: pointer;
+}
+
+.mb-switch {
+  position: relative;
+  display: inline-block;
+  width: 36px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.mb-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.mb-switch-track {
+  position: absolute;
+  inset: 0;
+  background: var(--bg-input);
+  border: 1px solid var(--border-default);
+  border-radius: 999px;
+  transition: 0.16s ease;
+}
+
+.mb-switch-track::before {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  left: 2px;
+  top: 2px;
+  background: var(--text-secondary);
+  border-radius: 50%;
+  transition: 0.16s ease;
+}
+
+.mb-switch input:checked + .mb-switch-track {
+  background: rgba(59, 130, 246, 0.35);
+  border-color: #60a5fa;
+}
+
+.mb-switch input:checked + .mb-switch-track::before {
+  transform: translateX(16px);
+  background: #60a5fa;
+}
+
+/* ============================================================================
+ * 4. Center Canvas Viewport & HUD Overlays
+ * ============================================================================ */
+.mb-viewport {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(148, 163, 184, 0.1) 1px, transparent 0);
+  background-size: 24px 24px;
+  touch-action: none; /* Critical for iPad / Apple Pencil smooth drawing & pan/zoom */
+  cursor: crosshair;
+}
+
+.mb-viewport.is-panning {
+  cursor: grabbing !important;
+}
+
+.mb-canvas-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.72), 0 0 0 1px var(--border-default);
+}
+
+.mb-canvas-stage canvas {
+  display: block;
+}
+
+/* Viewport Floating HUDs */
+.mb-hud-top-left {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  pointer-events: none;
+  z-index: 15;
+}
+
+.mb-hud-pill {
+  background: rgba(15, 21, 31, 0.86);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--border-default);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: var(--shadow-sm);
+  pointer-events: auto;
+}
+
+.mb-hud-pill strong {
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+}
+
+.mb-hud-bottom-left {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: none;
+  z-index: 15;
+}
+
+/* Cartographic Scale Bar */
+.mb-scalebar {
+  background: rgba(15, 21, 31, 0.88);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  box-shadow: var(--shadow-sm);
+}
+
+.mb-scalebar-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-primary);
+  text-align: center;
+}
+
+.mb-scalebar-line {
+  height: 6px;
+  border: 1.5px solid #93c5fd;
+  border-top: none;
+  min-width: 40px;
+  transition: width 0.1s ease;
+}
+
+.mb-hud-bottom-right {
+  position: absolute;
+  bottom: 14px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  z-index: 15;
+}
+
+/* ============================================================================
+ * 5. Stamp Library Grid & Drag-and-Drop Uploader
+ * ============================================================================ */
+.mb-cat-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.mb-cat-pill {
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.mb-cat-pill:hover {
+  color: var(--text-primary);
+  border-color: var(--border-default);
+}
+
+.mb-cat-pill.active {
+  background: var(--accent-soft);
+  color: #93c5fd;
+  border-color: rgba(96, 165, 250, 0.5);
+}
+
+.mb-stamp-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  max-height: 250px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.mb-stamp-card {
+  position: relative;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 6px 4px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: all 0.13s ease;
+}
+
+.mb-stamp-card:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-elevated);
+}
+
+.mb-stamp-card.active {
+  border-color: var(--border-focus);
+  background: var(--bg-active);
+  box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.3);
+}
+
+.mb-stamp-thumb {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  background-image:
+    linear-gradient(45deg, rgba(255,255,255,0.03) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(255,255,255,0.03) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.03) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.03) 75%);
+  background-size: 10px 10px;
+  background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+  border-radius: 4px;
+}
+
+.mb-stamp-name {
+  font-size: 10.5px;
+  color: var(--text-secondary);
+  text-align: center;
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mb-stamp-badge {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  font-size: 9px;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: rgba(16, 185, 129, 0.25);
+  color: #6ee7b7;
+  font-weight: 700;
+}
+
+.mb-stamp-badge.group {
+  background: rgba(245, 185, 66, 0.24);
+  color: #fcd34d;
+  border: 1px solid rgba(245, 185, 66, 0.35);
+}
+
+.mb-stamp-badge.vector {
+  background: rgba(148, 163, 184, 0.18);
+  color: #94a3b8;
+}
+
+.mb-stamp-view-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.mb-stamp-view-tabs {
+  display: inline-flex;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.mb-stamp-view-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 3px 7px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.mb-stamp-view-btn.active {
+  background: var(--accent-soft);
+  color: #93c5fd;
+}
+
+.mb-stamp-count {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.mb-variant-strip {
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 5px;
+  padding: 6px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.mb-variant-strip.visible {
+  display: flex;
+}
+
+.mb-variant-strip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10.5px;
+  color: var(--text-secondary);
+}
+
+.mb-variant-list {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.mb-variant-chip {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  padding: 3px;
+  border-radius: 5px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 700;
+  transition: all 0.12s ease;
+}
+
+.mb-variant-chip:hover {
+  border-color: var(--border-strong);
+}
+
+.mb-variant-chip.active {
+  border-color: #f5b942;
+  background: rgba(245, 185, 66, 0.16);
+  color: #fcd34d;
+}
+
+.mb-variant-chip img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.mb-stamp-del {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  border: none;
+  background: rgba(239, 68, 68, 0.85);
+  color: #fff;
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.mb-stamp-card:hover .mb-stamp-del {
+  display: inline-flex;
+}
+
+.mb-dropzone {
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  background: rgba(13, 19, 28, 0.65);
+  padding: 14px 10px;
+  text-align: center;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.mb-dropzone:hover,
+.mb-dropzone.is-dragover {
+  border-color: var(--border-focus);
+  background: rgba(59, 130, 246, 0.1);
+  color: var(--text-primary);
+}
+
+/* ============================================================================
+ * 6. Right Panel Multi-Layer List & Pin/Polygon Items
+ * ============================================================================ */
+.mb-layer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.mb-layer-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.mb-layer-item:hover {
+  border-color: var(--border-default);
+  background: var(--bg-elevated);
+}
+
+.mb-layer-item.active {
+  border-color: var(--border-focus);
+  background: var(--bg-active);
+}
+
+.mb-layer-item.is-hidden {
+  opacity: 0.48;
+}
+
+.mb-layer-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.mb-layer-name {
+  flex: 1;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mb-layer-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.mb-layer-actions button {
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mb-layer-actions button:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+/* Pin / Polygon List Items */
+.mb-pin-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font-size: 11.5px;
+}
+
+.mb-pin-coords {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+/* ============================================================================
+ * 7. Modals & Toast Notifications
+ * ============================================================================ */
+.mb-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 7, 12, 0.74);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 20px;
+}
+
+.mb-modal-backdrop.open {
+  display: flex;
+}
+
+.mb-modal {
+  width: 100%;
+  max-width: 560px;
+  max-height: 86vh;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.mb-modal-header {
+  padding: 14px 18px;
+  background: var(--bg-topbar);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mb-modal-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.mb-modal-body {
+  padding: 16px 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mb-modal-footer {
+  padding: 12px 18px;
+  background: var(--bg-topbar);
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.mb-code-preview {
+  background: #080b10;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: #a5d6ff;
+  max-height: 240px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Toast Stack */
+.mb-toast-container {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 200;
+  pointer-events: none;
+}
+
+.mb-toast {
+  background: rgba(20, 27, 38, 0.95);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  box-shadow: var(--shadow-md);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  animation: mbToastIn 0.2s ease-out;
+}
+
+.mb-toast.success {
+  border-color: rgba(16, 185, 129, 0.6);
+  color: #a7f3d0;
+}
+
+.mb-toast.warn {
+  border-color: rgba(245, 158, 11, 0.6);
+  color: #fde68a;
+}
+
+.mb-toast.error {
+  border-color: rgba(239, 68, 68, 0.6);
+  color: #fecaca;
+}
+
+@keyframes mbToastIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Responsive adjustments for iPad Landscape / Narrow Screens */
+@media (max-width: 1180px) {
+  :root {
+    --left-panel-width: 272px;
+    --right-panel-width: 262px;
+  }
+  .mb-title-input {
+    width: 145px;
+  }
+}
+
+
+/* ============================================================================
+ * 8. Inkarnate-Inspired Pro Cartography Studio Layout (.ik-*)
+ *    - Compact Top Action Bar (Undo/Redo, Contextual Brush Controls, Export)
+ *    - Left Slim SVG Icon Rail + Collapsible Floating Tool Drawer
+ *    - Full-Bleed Infinite Map Viewport (Zero Bottom Dock Clutter)
+ *    - Right Collapsible Semantic Layers & Lighting Panel
+ *    - Slim 28px Bottom Shortcut & Zoom Status Strip
+ * ============================================================================ */
+:root {
+  --ik-bg-rail: #12151c;
+  --ik-bg-topbar: #161a23;
+  --ik-bg-drawer: rgba(22, 26, 35, 0.96);
+  --ik-bg-card: #1e2430;
+  --ik-bg-input: #10141b;
+  --ik-border: #2a3344;
+  --ik-border-light: #3b475e;
+  --ik-gold: #f5b942;
+  --ik-gold-dim: rgba(245, 185, 66, 0.16);
+  --ik-gold-border: rgba(245, 185, 66, 0.55);
+  --ik-text: #eef2f7;
+  --ik-text-sub: #9aa7bd;
+  --ik-text-muted: #66758c;
+}
+
+.ik-app {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #0b0e14;
+  color: var(--ik-text);
+  overflow: hidden;
+}
+
+/* Compact 46px Inkarnate Top Bar */
+.ik-topbar {
+  height: 46px;
+  min-height: 46px;
+  background: var(--ik-bg-topbar);
+  border-bottom: 1px solid var(--ik-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  gap: 10px;
+  z-index: 50;
+}
+
+.ik-topbar-left,
+.ik-topbar-center,
+.ik-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.ik-topbar-center {
+  flex: 1;
+  justify-content: center;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.ik-sep {
+  width: 1px;
+  height: 22px;
+  background: var(--ik-border);
+  margin: 0 3px;
+  flex-shrink: 0;
+}
+
+.ik-top-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--ik-bg-input);
+  border: 1px solid var(--ik-border);
+  border-radius: 6px;
+  padding: 3px 9px;
+  height: 30px;
+  font-size: 12px;
+  color: var(--ik-text-sub);
+  white-space: nowrap;
+}
+
+.ik-top-chip strong {
+  color: var(--ik-gold);
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+.ik-top-chip input[type="number"],
+.ik-top-chip input[type="text"] {
+  background: transparent;
+  border: none;
+  color: var(--ik-text);
+  font-size: 12px;
+  font-weight: 600;
+  outline: none;
+}
+
+/* Main Body Area */
+.ik-body {
+  flex: 1;
+  position: relative;
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Far-Left Slim Icon Rail (50px) */
+.ik-rail {
+  width: 50px;
+  min-width: 50px;
+  background: var(--ik-bg-rail);
+  border-right: 1px solid var(--ik-border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 0;
+  gap: 6px;
+  z-index: 45;
+}
+
+.ik-rail-btn {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ik-text-sub);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.ik-rail-btn svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ik-rail-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ik-text);
+}
+
+.ik-rail-btn.active {
+  background: var(--ik-gold);
+  color: #111318;
+  border-color: #fcd34d;
+  box-shadow: 0 2px 10px rgba(245, 185, 66, 0.35);
+}
+
+.ik-rail-spacer {
+  flex: 1;
+}
+
+/* Left Floating / Docked Tool Options Drawer (Inkarnate Popout Card Style) */
+.ik-drawer {
+  position: absolute;
+  top: 10px;
+  left: 60px;
+  width: 288px;
+  max-height: calc(100% - 20px);
+  background: var(--ik-bg-drawer);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--ik-border);
+  border-radius: 10px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.62);
+  display: flex;
+  flex-direction: column;
+  z-index: 40;
+  overflow: hidden;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.ik-drawer.collapsed {
+  display: none;
+}
+
+.ik-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: rgba(16, 20, 27, 0.75);
+  border-bottom: 1px solid var(--ik-border);
+}
+
+.ik-drawer-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ik-text);
+  letter-spacing: 0.01em;
+}
+
+.ik-drawer-body {
+  padding: 12px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Segmented Add / Subtract Action Buttons (Inkarnate Gold Pill) */
+.ik-seg-group {
+  display: flex;
+  background: var(--ik-bg-input);
+  border: 1px solid var(--ik-border);
+  border-radius: 7px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.ik-seg-btn {
+  flex: 1;
+  min-height: 30px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--ik-text-sub);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: all 0.13s ease;
+}
+
+.ik-seg-btn:hover {
+  color: var(--ik-text);
+}
+
+.ik-seg-btn.active {
+  background: var(--ik-gold);
+  color: #12151c;
+}
+
+.ik-seg-btn.active.sub {
+  background: #ef4444;
+  color: #ffffff;
+}
+
+/* Sub-mode Icon Cards (e.g. Rough / Circle / Polygon, Raise / Lower / Smooth / Volcano, Spring / Spline / Freehand / Lake) */
+.ik-submode-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.ik-submode-grid.cols-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.ik-submode-grid.cols-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.ik-submode-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 4px;
+  min-height: 54px;
+  background: var(--ik-bg-input);
+  border: 1px solid var(--ik-border);
+  border-radius: 7px;
+  color: var(--ik-text-sub);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.13s ease;
+}
+
+.ik-submode-btn svg {
+  width: 19px;
+  height: 19px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  fill: none;
+}
+
+.ik-submode-btn:hover {
+  border-color: var(--ik-border-light);
+  color: var(--ik-text);
+  background: var(--ik-bg-card);
+}
+
+.ik-submode-btn.active {
+  background: var(--ik-gold-dim);
+  border-color: var(--ik-gold-border);
+  color: var(--ik-gold);
+}
+
+/* Biome Swatch Grid inside Left Drawer */
+.ik-biome-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+
+.ik-biome-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  background: var(--ik-bg-input);
+  border: 1px solid var(--ik-border);
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.13s ease;
+}
+
+.ik-biome-card:hover {
+  border-color: var(--ik-border-light);
+  background: var(--ik-bg-card);
+}
+
+.ik-biome-card.active {
+  border-color: var(--ik-gold);
+  background: var(--ik-gold-dim);
+  box-shadow: inset 0 0 0 1px rgba(245, 185, 66, 0.35);
+}
+
+.ik-biome-Preview {
+  width: 100%;
+  height: 36px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-size: cover;
+  background-position: center;
+}
+
+.ik-biome-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ik-text-sub);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+}
+
+.ik-biome-card.active .ik-biome-label {
+  color: var(--ik-gold);
+}
+
+/* Right Collapsible Inkarnate Layers Sidebar */
+.ik-right-sidebar {
+  width: 268px;
+  min-width: 268px;
+  background: var(--ik-bg-topbar);
+  border-left: 1px solid var(--ik-border);
+  display: flex;
+  flex-direction: column;
+  z-index: 42;
+  transition: margin-right 0.18s ease;
+}
+
+.ik-right-sidebar.collapsed {
+  margin-right: -268px;
+}
+
+.ik-right-header {
+  height: 40px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--ik-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.ik-right-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ik-layer-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 9px;
+  background: var(--ik-bg-input);
+  border: 1px solid var(--ik-border);
+  border-radius: 6px;
+  font-size: 12px;
+  transition: all 0.12s ease;
+}
+
+.ik-layer-row.active {
+  background: rgba(59, 130, 246, 0.16);
+  border-color: rgba(96, 165, 250, 0.5);
+}
+
+.ik-layer-row.hidden-layer {
+  opacity: 0.45;
+}
+
+.ik-layer-title {
+  flex: 1;
+  font-weight: 600;
+  color: var(--ik-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ik-layer-count {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ik-text-muted);
+}
+
+/* Floating Reopen Button when Right Sidebar is Collapsed */
+.ik-right-reopen {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 38;
+  display: none;
+}
+.ik-right-reopen.visible {
+  display: inline-flex;
+}
+
+/* Bottom Floating Hotkey Pill + Slim 28px Status Footer (Inkarnate Style) */
+.ik-shortcut-pill {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(16, 20, 27, 0.9);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--ik-border);
+  border-radius: 8px;
+  padding: 5px 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11.5px;
+  color: var(--ik-text-sub);
+  z-index: 35;
+  pointer-events: none;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+}
+
+.ik-kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--ik-bg-card);
+  border: 1px solid var(--ik-border-light);
+  color: var(--ik-text);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.ik-statusbar {
+  height: 28px;
+  min-height: 28px;
+  background: var(--ik-bg-rail);
+  border-top: 1px solid var(--ik-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  font-size: 11px;
+  color: var(--ik-text-sub);
+  z-index: 50;
+}
+
+.ik-statusbar-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Gold Slider Override for Inkarnate Theme */
+input[type="range"].ik-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 5px;
+  background: var(--ik-bg-input);
+  border: 1px solid var(--ik-border);
+  border-radius: 999px;
+  outline: none;
+}
+
+input[type="range"].ik-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--ik-gold);
+  border: 2px solid #12151c;
+  cursor: pointer;
+}
+
+/* ============================================================================
+ * 10. Custom Studio Color Picker Popover (Photoshop / Clip Studio Style)
+ * ============================================================================ */
+.mb-cp-popover {
+  position: fixed;
+  z-index: 9999;
+  width: 446px;
+  background: #222326;
+  border: 1px solid #3c3e45;
+  border-radius: 10px;
+  padding: 14px;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  color: #e2e4e9;
+  font-family: "Pretendard", "Malgun Gothic", sans-serif;
+  user-select: none;
+}
+
+.mb-cp-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+/* ① 2D SV Square & ② Cursor Ring */
+.mb-cp-sv-wrap {
+  position: relative;
+  width: 176px;
+  height: 176px;
+  border-radius: 7px;
+  overflow: hidden;
+  border: 1px solid #444750;
+  cursor: crosshair;
+  flex-shrink: 0;
+  touch-action: none;
+}
+
+.mb-cp-sv-wrap canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.mb-cp-sv-cursor {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.75), 0 2px 5px rgba(0, 0, 0, 0.5);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* ③ Vertical Hue Bar (Top: Red/Magenta -> Blue -> Cyan -> Green -> Yellow -> Bottom: Red) */
+.mb-cp-hue-wrap {
+  position: relative;
+  width: 16px;
+  height: 176px;
+  border-radius: 999px;
+  border: 1px solid #444750;
+  background: linear-gradient(
+    to bottom,
+    #ff0000 0%,
+    #ff00ff 16.66%,
+    #0000ff 33.33%,
+    #00ffff 50%,
+    #00ff00 66.66%,
+    #ffff00 83.33%,
+    #ff0000 100%
+  );
+  cursor: ns-resize;
+  flex-shrink: 0;
+  touch-action: none;
+}
+
+.mb-cp-hue-cursor {
+  position: absolute;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.78);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* Middle Column: ④/⑤ Split Swatch + ⑥ RGB/Hex Inputs + ⑦ Eyedropper */
+.mb-cp-mid-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 176px;
+  flex: 1;
+  min-width: 118px;
+}
+
+.mb-cp-compare-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mb-cp-compare-pill {
+  width: 48px;
+  height: 52px;
+  border-radius: 9px;
+  overflow: hidden;
+  border: 1px solid #4b4e57;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.mb-cp-swatch-new,
+.mb-cp-swatch-cur {
+  flex: 1;
+  width: 100%;
+}
+
+.mb-cp-swatch-cur {
+  cursor: pointer;
+}
+
+.mb-cp-compare-labels {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  height: 50px;
+  font-size: 11.5px;
+  color: #a9adb8;
+}
+
+.mb-cp-inputs-box {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.mb-cp-channel-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mb-cp-channel-row label,
+.mb-cp-hex-row label {
+  width: 12px;
+  font-size: 11.5px;
+  color: #9ca3af;
+  font-weight: 600;
+}
+
+.mb-cp-channel-row input {
+  width: 58px;
+  height: 22px;
+  background: #141518;
+  border: 1px solid #353841;
+  border-radius: 4px;
+  color: #f3f4f6;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  text-align: right;
+  padding: 0 6px;
+  outline: none;
+}
+
+.mb-cp-channel-row input:focus,
+.mb-cp-hex-row input:focus {
+  border-color: var(--ik-gold);
+}
+
+.mb-cp-hex-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.mb-cp-hex-row input {
+  width: 68px;
+  height: 24px;
+  background: #141518;
+  border: 1px solid #353841;
+  border-radius: 4px;
+  color: #f3f4f6;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  padding: 0 6px;
+  outline: none;
+}
+
+.mb-cp-icon-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 5px;
+  border: 1px solid #3f424c;
+  background: #2d2f36;
+  color: #d1d5db;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.mb-cp-icon-btn:hover,
+.mb-cp-icon-btn.active {
+  background: #3d414b;
+  border-color: var(--ik-gold);
+  color: #ffffff;
+}
+
+/* Rightmost Actions Column: 확인 / 취소 */
+.mb-cp-actions-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.mb-cp-act-btn {
+  width: 72px;
+  height: 32px;
+  border-radius: 7px;
+  border: 1px solid #454852;
+  background: #33353b;
+  color: #e5e7eb;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.mb-cp-act-btn.confirm:hover {
+  background: #434650;
+  border-color: var(--ik-gold);
+  color: #ffffff;
+}
+
+.mb-cp-act-btn.cancel:hover {
+  background: #3f2e32;
+  border-color: #f87171;
+}
+
+.mb-cp-divider {
+  height: 1px;
+  background: #343740;
+  margin: 12px 0 10px;
+}
+
+/* ⑧ Bottom Recent Colors (5 slots) + ⑨ Revert Button */
+.mb-cp-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mb-cp-recent-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mb-cp-recent-title {
+  font-size: 11px;
+  color: #9ca3af;
+  font-weight: 600;
+}
+
+.mb-cp-recent-title small {
+  color: #6b7280;
+  font-weight: 400;
+}
+
+.mb-cp-recent-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.mb-cp-recent-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.1s ease, border-color 0.12s ease;
+}
+
+.mb-cp-recent-swatch:hover:not(.empty) {
+  transform: scale(1.1);
+  border-color: #ffffff;
+}
+
+.mb-cp-recent-swatch.empty {
+  background: #181a1f;
+  border: 1px dashed #3b3e47;
+  cursor: default;
+}

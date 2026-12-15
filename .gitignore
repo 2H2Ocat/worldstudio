@@ -1,0 +1,12 @@
+# 사용자 개인 세계관 · 지도 · 에셋 로컬 데이터 (절대 GitHub 및 친구 배포본에 포함되지 않음!)
+userdata/
+mapbuilder/userdata/
+
+# 빌드 산출물 및 임시 의존성
+node_modules/
+dist/
+android/
+ios/
+*.log
+.DS_Store
+Thumbs.db

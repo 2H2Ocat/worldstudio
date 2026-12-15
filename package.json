@@ -1,0 +1,16 @@
+{
+  "name": "worldstudio-suite",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WorldStudio + MapBuilder Suite — 오프라인 로컬 우선 판타지 세계관 스튜디오 (PC / Android / iPad)",
+  "scripts": {
+    "start": "node server.cjs",
+    "build:dist": "node scripts/build-web-dist.cjs"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/cli": "^6.2.0",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/ios": "^6.2.0"
+  }
+}

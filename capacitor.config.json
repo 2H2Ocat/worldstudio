@@ -1,0 +1,11 @@
+{
+  "appId": "com.worldstudio.suite",
+  "appName": "WorldStudio",
+  "webDir": "dist/web",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true,
+    "allowNavigation": ["*"]
+  }
+}

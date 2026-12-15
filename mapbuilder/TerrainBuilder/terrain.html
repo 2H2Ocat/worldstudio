@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MapBuilder" />
+  <meta name="theme-color" content="#111621" />
+  <link rel="manifest" href="../manifest.json" />
+  <link rel="apple-touch-icon" href="../shared/app-icon-192.png" />
+  <link rel="icon" type="image/png" href="../shared/app-icon-192.png" />
+  <title>TerrainBuilder — 거시 대륙 · 지형 · 스탬프 · 곡선 지명 빌더</title>
+  <link rel="stylesheet" href="../shared/shared-style.css" />
+</head>
+<body>
+  <div class="ik-app">
+    <!-- ==================== Inkarnate-Style Compact Top Bar ==================== -->
+    <header class="ik-topbar">
+      <div class="ik-topbar-left">
+        <a id="btnBackToHub" href="../index.html" class="mb-btn sm" title="전체 지도 폴더 목록(홈)으로 돌아갑니다">지도 목록</a>
+        <span class="mb-brand-badge gold">TerrainBuilder</span>
+        <input id="mapTitleInput" class="mb-title-input" type="text" value="신규 대륙 지도" placeholder="대륙/세계 지도 이름" style="width:164px; height:30px;" />
+        <div class="ik-sep"></div>
+        <button id="btnUndo" class="mb-icon-btn" title="실행 취소 (Ctrl+Z)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+        </button>
+        <button id="btnRedo" class="mb-icon-btn" title="다시 실행 (Ctrl+Y)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13"/></svg>
+        </button>
+      </div>
+
+      <!-- Contextual Quick Controls -->
+      <div class="ik-topbar-center">
+        <div id="topSizeChip" class="ik-top-chip" title="브러시 / 스탬프 크기 (단축키 [ / ])">
+          <span>크기</span>
+          <input id="topBrushSize" class="ik-slider" type="range" min="6" max="180" value="56" style="width:80px;" />
+          <strong id="topBrushKmLabel">1,400 km</strong>
+        </div>
+
+        <div id="topRoughChip" class="ik-top-chip" title="해안선 프랙탈 거칠기 (Roughness)">
+          <span>거칠기</span>
+          <input id="topRoughness" class="ik-slider" type="range" min="0" max="10" step="1" value="7" style="width:60px;" />
+          <strong id="topRoughVal">7</strong>
+        </div>
+
+        <label id="topKeepShapeChip" class="ik-top-chip" style="cursor:pointer;" title="켜면 해안선 윤곽을 보호하고 기존 육지/바다 내부만 편집합니다">
+          <input id="topKeepShapeChk" type="checkbox" checked style="accent-color:#f5b942;" />
+          <span>형태 유지(해안선 잠금)</span>
+        </label>
+
+        <button id="btnPencilOnly" class="mb-btn sm" type="button" title="아이패드 애플펜슬 전용 드로잉 모드 (켜면 손가락 1개 터치는 화면 이동으로 작동)">펜슬 전용</button>
+        <button id="btnOpenSeedModal" class="mb-btn sm" title="원할 때만 수식 노이즈로 군도/대륙 초안을 생성합니다">수식 생성기</button>
+        <button id="btnResetOcean" class="mb-btn sm danger" title="전체 캔버스를 아무것도 없는 빈 바다로 초기화합니다">빈 바다 초기화</button>
+      </div>
+
+      <div class="ik-topbar-right">
+        <div class="mb-scale-pill" title="대륙 전체 실제 물리 축척 (기본 20,000 × 15,000 km)">
+          <input id="scaleWidthInput" type="number" step="100" min="10" value="20000" style="width:54px;" />
+          <span>×</span>
+          <input id="scaleHeightInput" type="number" step="100" min="10" value="15000" style="width:54px;" />
+          <select id="scaleUnitSelect">
+            <option value="km" selected>km</option>
+            <option value="m">m</option>
+          </select>
+        </div>
+
+        <select id="themeSelect" class="mb-select" style="width:118px; min-height:30px; padding:3px 6px;" title="지도 렌더링 테마 전환">
+          <option value="color" selected>판타지 컬러</option>
+          <option value="parchment">고지도 양피지</option>
+          <option value="ink">흑백 잉크 선화</option>
+        </select>
+
+        <button id="btnExportPng" class="mb-btn sm">PNG 추출</button>
+        <button id="btnExportWsMap" class="mb-btn sm primary">WorldStudio 연동</button>
+        <button id="btnImportWsMap" class="mb-btn sm emerald">불러오기</button>
+      </div>
+    </header>
+
+    <!-- ==================== Main Studio Body ==================== -->
+    <div class="ik-body">
+      <!-- Far-Left Inkarnate SVG Icon Rail -->
+      <nav class="ik-rail" aria-label="주 도구 모음">
+        <button class="ik-rail-btn active" data-tool="land" title="육지 · 해안선 마스크 [1 / M]">
+          <svg viewBox="0 0 24 24"><path d="M3 17l4-8 5 4 4-6 5 10H3z"/><path d="M2 20h20"/></svg>
+        </button>
+
+        <button class="ik-rail-btn" data-tool="sculpt" title="고도 스컬프팅 [2 / E]">
+          <svg viewBox="0 0 24 24"><path d="M2 19c4 0 6-10 10-10s6 10 10 10"/><path d="M12 4v3"/><path d="m9.5 5.5 2.5-2 2.5 2"/></svg>
+        </button>
+
+        <button class="ik-rail-btn" data-tool="tectonic" title="판 경계 조산대 · 열곡대 [3 / T]">
+          <svg viewBox="0 0 24 24"><path d="M4 20 11 4l3 7 6-7"/><path d="M3 12h4m10 0h4"/></svg>
+        </button>
+
+        <button class="ik-rail-btn" data-tool="biome" title="기후대 · 바이옴 브러시 [4 / B]">
+          <svg viewBox="0 0 24 24"><path d="m18.37 2.63 3 3L14 13l-4 1 1-4 7.37-7.37z"/><path d="M9 14c-2.5 0-4.5 2-4.5 4.5 0 1.38-1.12 2.5-2.5 2.5 1.5 1 3.5 1.5 5.5 1 2.5-.6 4-2.8 4-5.2"/></svg>
+        </button>
+
+        <button class="ik-rail-btn" data-tool="river" title="수계 · 강 · 호수 [5 / R]">
+          <svg viewBox="0 0 24 24"><path d="M3 7c3-2 6 2 9 0s6-2 9 0"/><path d="M3 12c3-2 6 2 9 0s6-2 9 0"/><path d="M3 17c3-2 6 2 9 0s6-2 9 0"/></svg>
+        </button>
+
+        <div style="width:26px; height:1px; background:var(--ik-border); margin:2px 0;"></div>
+
+        <!-- Phase M2 Tools -->
+        <button class="ik-rail-btn" data-tool="stamp" title="심볼 스탬프 & 산맥/숲 산포 브러시 [6 / S]">
+          <svg viewBox="0 0 24 24"><path d="M12 3 5 12h4l-3 7h12l-3-7h4L12 3z"/><path d="M12 19v3"/></svg>
+        </button>
+
+        <button class="ik-rail-btn" data-tool="route" title="교역로 · 오솔길 · 항로 · 국경선 [7 / L]">
+          <svg viewBox="0 0 24 24"><rect x="3" y="16" width="4" height="4" rx="1"/><rect x="17" y="4" width="4" height="4" rx="1"/><path d="M7 18h4a3 3 0 0 0 0-6h2a3 3 0 0 1 0-6h4" stroke-dasharray="2.5 2.5"/></svg>
+        </button>
+
+        <button class="ik-rail-btn" data-tool="label" title="곡선 지명 텍스트 & 라벨 [8 / C]">
+          <svg viewBox="0 0 24 24"><path d="M4 7V5h16v2"/><path d="M12 5v14"/><path d="M9 19h6"/><path d="M3 17c5-4 13-4 18 0" stroke-dasharray="2 2"/></svg>
+        </button>
+
+        <button class="ik-rail-btn" data-tool="pin" title="WorldStudio 거점 · 포털 핀 & 영역 폴리곤 [9 / P]">
+          <svg viewBox="0 0 24 24"><path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/><circle cx="12" cy="11" r="2.5"/></svg>
+        </button>
+
+        <button class="ik-rail-btn" data-tool="pan" title="화면 이동 툴 [Space / 우클릭 드래그]">
+          <svg viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/><path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v6"/><path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+        </button>
+
+        <div class="ik-rail-spacer"></div>
+
+        <button id="btnToggleDrawer" class="ik-rail-btn" title="좌측 도구 옵션창 접기/펼치기 [Tab]">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+        </button>
+      </nav>
+
+      <!-- Left Contextual Tool Options Drawer -->
+      <aside id="leftDrawer" class="ik-drawer">
+        <div class="ik-drawer-header">
+          <span id="drawerTitle" class="ik-drawer-title">육지 · 해안선 마스크 (Land Tool)</span>
+          <button id="btnCloseDrawer" class="mb-icon-btn" title="옵션창 닫기">✕</button>
+        </div>
+
+        <div class="ik-drawer-body">
+          <!-- ===== Panel 1: Land Shape Mask Tool ===== -->
+          <div class="tool-pane" data-pane="land">
+            <div class="mb-field">
+              <span class="mb-label">동작 모드 (단축키 <kbd class="ik-kbd">X</kbd> 전환)</span>
+              <div class="ik-seg-group">
+                <button id="btnLandAdd" class="ik-seg-btn active" type="button">＋ 육지 추가 (Add)</button>
+                <button id="btnLandSub" class="ik-seg-btn sub" type="button">－ 바다/호수 깎기</button>
+              </div>
+            </div>
+
+            <div class="mb-field" style="margin-top:8px;">
+              <span class="mb-label">브러시 형태</span>
+              <div class="ik-submode-grid cols-3">
+                <button class="ik-submode-btn active" data-land-shape="rough">
+                  <svg viewBox="0 0 24 24"><polygon points="12 2 15 8 22 9 17 14 18 21 12 18 6 21 7 14 2 9 9 8"/></svg>
+                  <span>프랙탈 해안</span>
+                </button>
+                <button class="ik-submode-btn" data-land-shape="circle">
+                  <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>
+                  <span>매끈한 원형</span>
+                </button>
+                <button class="ik-submode-btn" data-land-shape="lasso">
+                  <svg viewBox="0 0 24 24"><polygon points="5 4 19 6 20 17 11 20 4 14"/></svg>
+                  <span>다각형 올가미</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="mb-field" style="margin-top:8px;">
+              <div class="mb-field-row">
+                <span class="mb-label">브러시 크기 (실제 거리)</span>
+                <span id="lblLandBrushKm" class="mb-val">1,400 km</span>
+              </div>
+              <input id="sliderLandSize" class="ik-slider" type="range" min="6" max="180" value="56" />
+            </div>
+
+            <div class="mb-field">
+              <div class="mb-field-row">
+                <span class="mb-label">리아스식 거칠기 (Roughness)</span>
+                <span id="lblLandRough" class="mb-val">7</span>
+              </div>
+              <input id="sliderLandRough" class="ik-slider" type="range" min="0" max="10" step="1" value="7" />
+            </div>
+
+            <label class="mb-toggle-row">
+              <span class="mb-label">해안 경계 부드럽게 (Smooth)</span>
+              <span class="mb-switch">
+                <input id="chkLandSmooth" type="checkbox" checked />
+                <span class="mb-switch-track"></span>
+              </span>
+            </label>
+          </div>
+
+          <!-- ===== Panel 2: Elevation Sculpting Tool ===== -->
+          <div class="tool-pane" data-pane="sculpt" style="display:none;">
+            <div class="mb-field">
+              <span class="mb-label">고도 편집 모드</span>
+              <div class="ik-submode-grid">
+                <button class="ik-submode-btn active" data-sculpt-mode="raise">
+                  <svg viewBox="0 0 24 24"><path d="M3 19c4 0 6-9 9-9s5 9 9 9"/><path d="M12 3v5m-2.5-2.5L12 3l2.5 2.5"/></svg>
+                  <span>높이기</span>
+                </button>
+                <button class="ik-submode-btn" data-sculpt-mode="lower">
+                  <svg viewBox="0 0 24 24"><path d="M3 11c4 0 6 8 9 8s5-8 9-8"/><path d="M12 4v6m-2.5-2.5L12 10l2.5-2.5"/></svg>
+                  <span>낮추기</span>
+                </button>
+                <button class="ik-submode-btn" data-sculpt-mode="smooth">
+                  <svg viewBox="0 0 24 24"><path d="M3 15c3-4 6 4 9 0s6-4 9 0"/></svg>
+                  <span>부드럽게</span>
+                </button>
+                <button class="ik-submode-btn" data-sculpt-mode="volcano">
+                  <svg viewBox="0 0 24 24"><path d="M3 20 9 9h6l6 11H3z"/><path d="M10 9c0-3 4-3 4-6"/></svg>
+                  <span>화산</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="mb-field" style="margin-top:8px;">
+              <div class="mb-field-row">
+                <span class="mb-label">스컬프팅 강도 (Strength)</span>
+                <span id="lblSculptStrength" class="mb-val">60%</span>
+              </div>
+              <input id="sliderSculptStrength" class="ik-slider" type="range" min="10" max="100" value="60" />
+            </div>
+
+            <div class="mb-field">
+              <div class="mb-field-row">
+                <span class="mb-label">산맥 능선 거칠기 (Ridge Detail)</span>
+                <span id="lblSculptRidge" class="mb-val">65%</span>
+              </div>
+              <input id="sliderSculptRidge" class="ik-slider" type="range" min="0" max="100" value="65" />
+            </div>
+
+            <label class="mb-toggle-row">
+              <span class="mb-label">형태 유지 (해안선 잠금 보호)</span>
+              <span class="mb-switch">
+                <input id="chkSculptKeepCoast" type="checkbox" checked />
+                <span class="mb-switch-track"></span>
+              </span>
+            </label>
+          </div>
+
+          <!-- ===== Panel 3: Tectonic Boundary Guide Tool ===== -->
+          <div class="tool-pane" data-pane="tectonic" style="display:none;">
+            <div class="mb-field">
+              <span class="mb-label">판 경계 유형 선택</span>
+              <div class="ik-seg-group">
+                <button class="ik-seg-btn active" data-tect-type="convergent" type="button">⛰️ 수렴 (조산대)</button>
+                <button class="ik-seg-btn sub" data-tect-type="divergent" type="button">🌊 발산 (열곡/해구)</button>
+              </div>
+            </div>
+
+            <div class="mb-field" style="margin-top:8px;">
+              <div class="mb-field-row">
+                <span class="mb-label">조산대 / 열곡 폭</span>
+                <span id="lblTectWidth" class="mb-val">2,100 km</span>
+              </div>
+              <input id="sliderTectWidth" class="ik-slider" type="range" min="20" max="180" value="84" />
+            </div>
+
+            <div class="mb-field">
+              <div class="mb-field-row">
+                <span class="mb-label">지각 변동 강도</span>
+                <span id="lblTectPower" class="mb-val">75%</span>
+              </div>
+              <input id="sliderTectPower" class="ik-slider" type="range" min="20" max="100" value="75" />
+            </div>
+
+            <button id="btnClearTectGuides" class="mb-btn sm block" style="margin-top:4px;">가이드 보조선 표시 지우기</button>
+          </div>
+
+          <!-- ===== Panel 4: Biome & Climate Brush ===== -->
+          <div class="tool-pane" data-pane="biome" style="display:none;">
+            <div class="mb-field">
+              <span class="mb-label">채색 대상 클리핑 마스크</span>
+              <div class="ik-seg-group">
+                <button class="ik-seg-btn active" data-biome-target="land" type="button">🌿 육지 바이옴</button>
+                <button class="ik-seg-btn" data-biome-target="water" type="button">🌊 해양 · 수역</button>
+              </div>
+            </div>
+
+            <div class="mb-field" style="margin-top:8px;">
+              <span class="mb-label">바이옴 텍스처 팔레트</span>
+              <div id="biomeGrid" class="ik-biome-grid"></div>
+            </div>
+
+            <div class="mb-field" style="margin-top:6px;">
+              <div class="mb-field-row">
+                <span class="mb-label">블렌딩 농도 (Opacity)</span>
+                <span id="lblBiomeOpacity" class="mb-val">75%</span>
+              </div>
+              <input id="sliderBiomeOpacity" class="ik-slider" type="range" min="15" max="100" value="75" />
+            </div>
+
+            <button id="btnAutoClimate" class="mb-btn sm gold block" style="margin-top:4px;">✨ 위도·고도 기반 기후 자동 채색</button>
+          </div>
+
+          <!-- ===== Panel 5: Hydrology (Rivers & Lakes — Seamless Water Integration) ===== -->
+          <div class="tool-pane" data-pane="river" style="display:none;">
+            <div class="mb-field">
+              <span class="mb-label">수계 도구 모드</span>
+              <div class="ik-submode-grid">
+                <button class="ik-submode-btn active" data-river-mode="spring">
+                  <svg viewBox="0 0 24 24"><path d="M12 3c-4 5-6 8-6 11a6 6 0 0 0 12 0c0-3-2-6-6-11z"/></svg>
+                  <span>샘(자동강)</span>
+                </button>
+                <button class="ik-submode-btn" data-river-mode="spline">
+                  <svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7 17c5-1 5-9 10-10"/></svg>
+                  <span>점 곡선강</span>
+                </button>
+                <button class="ik-submode-btn" data-river-mode="freehand">
+                  <svg viewBox="0 0 24 24"><path d="M4 18c4-6 8 2 12-5s4-7 4-7"/></svg>
+                  <span>자유형 강</span>
+                </button>
+                <button class="ik-submode-btn" data-river-mode="lake">
+                  <svg viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="8" ry="4.5"/><path d="M7 13c2 1 8 1 10 0"/></svg>
+                  <span>호수 분지</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="mb-field" style="margin-top:8px;">
+              <div class="mb-field-row">
+                <span class="mb-label">하류 본류 강폭</span>
+                <span id="lblRiverWidth" class="mb-val">8.0 px</span>
+              </div>
+              <input id="sliderRiverWidth" class="ik-slider" type="range" min="3" max="24" step="0.5" value="8.0" />
+            </div>
+
+            <label class="mb-toggle-row">
+              <span class="mb-label">상류→하구 강폭 확장 & 하구 어귀 개방</span>
+              <span class="mb-switch">
+                <input id="chkRiverTaper" type="checkbox" checked />
+                <span class="mb-switch-track"></span>
+              </span>
+            </label>
+
+            <label class="mb-toggle-row">
+              <span class="mb-label">하구 삼각주(Delta) 자동 갈래 생성</span>
+              <span class="mb-switch">
+                <input id="chkRiverDelta" type="checkbox" checked />
+                <span class="mb-switch-track"></span>
+              </span>
+            </label>
+
+            <div style="display:flex; gap:6px; margin-top:4px;">
+              <button id="btnFinishSplineRiver" class="mb-btn sm primary" style="flex:1;">점 강 완성 (Enter)</button>
+              <button id="btnUndoLastRiver" class="mb-btn sm danger" style="flex:1;">최근 강 삭제</button>
+            </div>
+
+            <div class="mb-section-subtitle" style="line-height:1.5;">
+              💡 강줄기가 수면 마스크와 통합되어 바다 하구 경계선이 자연스럽게 트이며, 컬러/양피지/흑백 선화 테마 전환 시 바다 수면과 100% 동일한 톤으로 연결됩니다.
+            </div>
+          </div>
+
+          <!-- ===== Panel 6 (M2): Macro Stamps & Scatter Brush ===== -->
+          <div class="tool-pane" data-pane="stamp" style="display:none;">
+            <div class="mb-field">
+              <span class="mb-label">배치 방식</span>
+              <div class="ik-seg-group">
+                <button class="ik-seg-btn active" data-stamp-mode="scatter" type="button">🌲 연속 산포 브러시</button>
+                <button class="ik-seg-btn" data-stamp-mode="single" type="button">🏰 단일 배치 / 선택</button>
+              </div>
+            </div>
+
+            <div class="mb-field" style="margin-top:8px;">
+              <div id="stampCatPills" class="mb-cat-pills"></div>
+              <div class="mb-stamp-view-bar">
+                <div class="mb-stamp-view-tabs">
+                  <button id="btnStampViewGrouped" class="mb-stamp-view-btn active" type="button">세트 랜덤</button>
+                  <button id="btnStampViewAll" class="mb-stamp-view-btn" type="button">개별 보기</button>
+                </div>
+                <span id="lblStampPackCount" class="mb-stamp-count"></span>
+              </div>
+              <div id="stampGrid" class="mb-stamp-grid" style="max-height:245px; margin-top:4px;"></div>
+              <div id="stampVariantStrip" class="mb-variant-strip"></div>
+            </div>
+
+            <div id="stampDropzone" class="mb-dropzone" style="padding:9px 8px;">
+              <strong style="font-size:11.5px; color:var(--ik-gold);">[+ 내 투명 PNG 스탬프 등록]</strong>
+              <span style="font-size:10.5px;">드래그 앤 드롭 또는 클릭하여 IndexedDB에 영구 등록</span>
+            </div>
+            <input id="stampFileInput" type="file" accept="image/png,image/webp,image/svg+xml" multiple style="display:none;" />
+
+            <div class="mb-field" style="margin-top:6px;">
+              <div class="mb-field-row">
+                <span class="mb-label">크기 랜덤 변주 (Scale Jitter)</span>
+                <span id="lblStampScaleJit" class="mb-val">26%</span>
+              </div>
+              <input id="sliderStampScaleJit" class="ik-slider" type="range" min="0" max="70" value="26" />
+            </div>
+
+            <div class="mb-field">
+              <div class="mb-field-row">
+                <span class="mb-label">회전 랜덤 변주 (Rotation Jitter)</span>
+                <span id="lblStampRotJit" class="mb-val">15%</span>
+              </div>
+              <input id="sliderStampRotJit" class="ik-slider" type="range" min="0" max="100" value="15" />
+            </div>
+
+            <div class="mb-field">
+              <div class="mb-field-row">
+                <span class="mb-label">산포 밀도 간격 (Spacing)</span>
+                <span id="lblStampSpacing" class="mb-val">36 px</span>
+              </div>
+              <input id="sliderStampSpacing" class="ik-slider" type="range" min="14" max="110" value="36" />
+            </div>
+
+            <label class="mb-toggle-row">
+              <span class="mb-label">기존 높이 비율 유지 (Keep Height)</span>
+              <span class="mb-switch">
+                <input id="chkStampKeepHeight" type="checkbox" checked />
+                <span class="mb-switch-track"></span>
+              </span>
+            </label>
+
+            <label class="mb-toggle-row">
+              <span class="mb-label">육지에만 산포 (바다 침범 방지)</span>
+              <span class="mb-switch">
+                <input id="chkStampLandOnly" type="checkbox" checked />
+                <span class="mb-switch-track"></span>
+              </span>
+            </label>
+
+            <div style="display:flex; gap:6px;">
+              <button id="btnDeleteSelectedStamp" class="mb-btn sm danger" style="flex:1;">선택 스탬프 삭제 (Del)</button>
+              <button id="btnClearAllStamps" class="mb-btn sm" style="flex:1;">전체 스탬프 초기화</button>
+            </div>
+          </div>
+
+          <!-- ===== Panel 7 (M2): Routes, Trails & Borders (VVD Style) ===== -->
+          <div class="tool-pane" data-pane="route" style="display:none;">
+            <div class="mb-field">
+              <span class="mb-label">경로 스타일</span>
+              <div class="ik-submode-grid cols-2">
+                <button class="ik-submode-btn active" data-route-style="road">
+                  <span>━ ━ 주요 교역로</span>
+                </button>
+                <button class="ik-submode-btn" data-route-style="trail">
+                  <span>• • • 오솔길/탐험로</span>
+                </button>
+                <button class="ik-submode-btn" data-route-style="sea">
+                  <span>━ • ━ 해상 항로</span>
+                </button>
+                <button class="ik-submode-btn" data-route-style="border">
+                  <span>━━ 세력 국경선</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="mb-field" style="margin-top:8px;">
+              <span class="mb-label">경로 이름 (WorldStudio 이동 루트/해로 표시명)</span>
+              <input id="inputRouteName" class="mb-input" type="text" value="왕국 중앙 교역로" placeholder="예: 남부 해상 항로, 북부 교역로" />
+            </div>
+
+            <div class="mb-field" style="margin-top:6px;">
+              <div class="mb-field-row">
+                <span class="mb-label">선 굵기</span>
+                <span id="lblRouteWidth" class="mb-val">3.0 px</span>
+              </div>
+              <input id="sliderRouteWidth" class="ik-slider" type="range" min="1.5" max="8" step="0.5" value="3.0" />
+            </div>
+
+            <div class="mb-field">
+              <span class="mb-label">경로 색상 (컬러 테마 시)</span>
+              <input id="inputRouteColor" type="color" value="#fef3c7" style="width:100%; height:30px; background:transparent; border:1px solid var(--ik-border); border-radius:6px; cursor:pointer;" />
+            </div>
+
+            <div style="display:flex; gap:6px; margin-top:4px;">
+              <button id="btnFinishRoute" class="mb-btn sm primary" style="flex:1;">경로 완성 (Enter)</button>
+              <button id="btnUndoRoute" class="mb-btn sm danger" style="flex:1;">최근 경로 삭제</button>
+            </div>
+
+            <div class="mb-section-subtitle" style="line-height:1.5;">
+              💡 지점을 순서대로 클릭한 뒤 더블클릭 또는 <kbd class="ik-kbd">Enter</kbd>로 경로를 완성합니다.
+            </div>
+          </div>
+
+          <!-- ===== Panel 8 (M2): Curved Text & Region Labels ===== -->
+          <div class="tool-pane" data-pane="label" style="display:none;">
+            <div class="mb-field">
+              <span class="mb-label">지명 배치 방식</span>
+              <div class="ik-seg-group">
+                <button class="ik-seg-btn active" data-label-mode="curved" type="button">〰️ 곡선 지명 드래그</button>
+                <button class="ik-seg-btn" data-label-mode="point" type="button">📍 수평 지명 클릭</button>
+              </div>
+            </div>
+
+            <div class="mb-field" style="margin-top:8px;">
+              <span class="mb-label">표시할 지명 텍스트</span>
+              <input id="inputLabelText" class="mb-input" type="text" value="북부 서리발 산맥" placeholder="산맥, 대륙, 왕국, 해협 이름 입력" />
+            </div>
+
+            <div class="mb-field">
+              <span class="mb-label">서체 스타일 프리셋</span>
+              <select id="selectLabelFont" class="mb-select">
+                <option value="empire" selected>🏛️ 대륙 · 제국 고전 명조</option>
+                <option value="city">🏰 도시 · 거점 정체</option>
+                <option value="sea">🌊 해협 · 만 · 강 이탤릭</option>
+              </select>
+            </div>
+
+            <div class="mb-field">
+              <div class="mb-field-row">
+                <span class="mb-label">글자 크기 (Font Size)</span>
+                <span id="lblTextSize" class="mb-val">28 px</span>
+              </div>
+              <input id="sliderTextSize" class="ik-slider" type="range" min="12" max="64" value="28" />
+            </div>
+
+            <div class="mb-field">
+              <div class="mb-field-row">
+                <span class="mb-label">글자 간격 (Letter Spacing)</span>
+                <span id="lblTextSpacing" class="mb-val">6 px</span>
+              </div>
+              <input id="sliderTextSpacing" class="ik-slider" type="range" min="0" max="24" value="6" />
+            </div>
+
+            <div class="mb-field-row" style="margin-top:4px;">
+              <span class="mb-label">글자 색상 (컬러 테마 시)</span>
+              <input id="inputLabelColor" type="color" value="#fef3c7" title="지명 텍스트 색상 선택" style="width:42px; height:28px; background:transparent; border:1px solid var(--ik-border); border-radius:6px; cursor:pointer;" />
+            </div>
+
+            <button id="btnUndoLabel" class="mb-btn sm danger block" style="margin-top:4px;">최근 지명 라벨 삭제</button>
+
+            <div class="mb-section-subtitle" style="line-height:1.5;">
+              💡 <b>곡선 지명</b>: 산맥 능선이나 해협을 따라 마우스로 곡선을 슥 그으면 그 궤적을 따라 휘어지는 지명이 새겨집니다.
+            </div>
+          </div>
+
+          <!-- ===== Panel 9 (M2): WorldStudio Portal Pins & Polygons ===== -->
+          <div class="tool-pane" data-pane="pin" style="display:none;">
+            <div class="mb-field">
+              <span class="mb-label">WorldStudio 연동 요소</span>
+              <div class="ik-seg-group">
+                <button class="ik-seg-btn active" data-pin-mode="pin" type="button">📍 거점/포털 핀</button>
+                <button class="ik-seg-btn" data-pin-mode="polygon" type="button">⬠ 영역 폴리곤</button>
+              </div>
+            </div>
+
+            <div class="mb-field" style="margin-top:8px;">
+              <span class="mb-label">핀 / 영역 이름</span>
+              <input id="inputPinName" class="mb-input" type="text" value="심해 산호 신전" placeholder="거점 또는 하위 마을 이름" />
+            </div>
+
+            <div class="mb-field">
+              <span class="mb-label">핀 유형 / 태그</span>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <select id="selectPinType" class="mb-select" style="flex:1;">
+                  <option value="portal" selected>🌀 하위지도 포털</option>
+                  <option value="landmark">🏛️ 일반 랜드마크</option>
+                </select>
+                <input id="inputPinTag" class="mb-input" type="text" value="성소" placeholder="태그" style="width:90px;" />
+              </div>
+            </div>
+
+            <div class="mb-field">
+              <span class="mb-label">영역 폴리곤 레이어 & 색상 (WorldStudio 연동)</span>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <select id="selectPolygonLayer" class="mb-select" style="flex:1;">
+                  <option value="climate" selected>🟦 기후대 (Climate)</option>
+                  <option value="territory">🟨 세력권 / 영지 (Territory)</option>
+                </select>
+                <input id="inputPolygonColor" type="color" value="#56b6c2" title="영역 폴리곤 색상 선택" style="width:36px; height:30px; background:transparent; border:1px solid var(--ik-border); border-radius:6px; cursor:pointer;" />
+              </div>
+            </div>
+
+            <button id="btnFinishPolygon" class="mb-btn sm primary block">폴리곤 영역 닫기 (Enter)</button>
+
+            <div class="mb-section-subtitle" style="line-height:1.45; margin-top:4px;">
+              💡 <b>하위지도 포털</b>을 대륙에 찍으면 <b>빈 평지(생으로)</b> 또는 <b>지형 영역 지정</b>을 선택해 전용 타운 맵을 생성합니다. 이미 찍힌 포털 핀을 클릭(또는 어디서든 더블클릭)하면 즉시 해당 타운 맵으로 이동합니다!
+            </div>
+
+            <div id="pinListContainer" class="mb-layer-list" style="max-height:185px; overflow-y:auto; margin-top:6px;"></div>
+          </div>
+
+          <!-- ===== Panel 10: Pan / Navigation ===== -->
+          <div class="tool-pane" data-pane="pan" style="display:none;">
+            <div class="mb-section-subtitle" style="line-height:1.6;">
+              • <b>마우스 휠</b>: 커서 기준 확대 / 축소<br/>
+              • <b>우클릭 드래그</b> 또는 <b>Space + 드래그</b>: 언제든 화면 이동<br/>
+              • <b>아이패드 두 손가락</b>: 핀치 줌 & 패닝
+            </div>
+            <button id="btnDrawerFit" class="mb-btn sm block" style="margin-top:8px;">캔버스 화면 맞춤 (Fit Screen)</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center Map Viewport -->
+      <main id="viewport" class="mb-viewport">
+        <div id="canvasStage" class="mb-canvas-stage">
+          <canvas id="mainCanvas" width="1600" height="1200"></canvas>
+          <canvas id="cursorCanvas" width="1600" height="1200" style="position:absolute; inset:0; pointer-events:none;"></canvas>
+        </div>
+
+        <!-- Floating Banner for Portal Sub-Region Designation on Main Continent Canvas -->
+        <div id="portalCropBanner" style="display:none; position:absolute; top:14px; left:50%; transform:translateX(-50%); background:rgba(16,20,28,0.95); border:1.5px solid var(--ik-gold); border-radius:10px; padding:9px 14px; gap:8px; align-items:center; z-index:48; box-shadow:0 10px 30px rgba(0,0,0,0.65); white-space:nowrap;">
+          <span style="font-size:12px; color:#fef3c7; font-weight:700;">핀 중심 기준 영역 드래그</span>
+          <button id="btnPortalCropLockAspect" type="button" class="mb-btn sm" title="아이패드 터치 또는 Shift 키로 메인 지도 비율 고정">비율 고정 OFF</button>
+          <strong id="lblPortalCropScale" style="font-family:var(--font-mono); font-size:12px; color:var(--ik-gold); background:#0c1017; padding:3px 8px; border-radius:5px;">800 × 600 m</strong>
+          <button id="btnConfirmPortalCropStay" class="mb-btn sm">핀만 생성</button>
+          <button id="btnConfirmPortalCropGo" class="mb-btn sm gold">생성 후 하부 맵 이동</button>
+          <button id="btnCancelPortalCrop" class="mb-btn sm danger">취소</button>
+        </div>
+
+        <!-- Bottom-Left Cartographic Scale Bar -->
+        <div class="mb-hud-bottom-left" style="bottom:16px; left:64px;">
+          <div class="mb-scalebar">
+            <div id="scaleBarLabel" class="mb-scalebar-label">2,000 km</div>
+            <div id="scaleBarLine" class="mb-scalebar-line" style="width:100px;"></div>
+          </div>
+        </div>
+
+        <!-- Inkarnate-style Center-Bottom Compact Shortcut Pill -->
+        <div class="ik-shortcut-pill">
+          <span>추가/깎기 <kbd class="ik-kbd">X</kbd></span>
+          <span>크기 <kbd class="ik-kbd">[</kbd> <kbd class="ik-kbd">]</kbd></span>
+          <span>이동 <kbd class="ik-kbd">우클릭</kbd> / <kbd class="ik-kbd">Space</kbd></span>
+          <span>패널 <kbd class="ik-kbd">Tab</kbd></span>
+        </div>
+
+        <button id="btnReopenRight" class="mb-btn sm ik-right-reopen">◀ 레이어 열기</button>
+      </main>
+
+      <!-- Right Collapsible Inkarnate Layers & Environment Sidebar -->
+      <aside id="rightSidebar" class="ik-right-sidebar">
+        <div class="ik-right-header">
+          <span>📑 레이어 및 해양/지형 환경</span>
+          <button id="btnCollapseRight" class="mb-icon-btn" title="패널 접기">▶</button>
+        </div>
+
+        <div class="ik-right-scroll">
+          <!-- Semantic Layer Stack -->
+          <div class="mb-field">
+            <span class="mb-label">렌더링 레이어</span>
+            <div id="layerStack" style="display:flex; flex-direction:column; gap:5px; margin-top:4px;"></div>
+          </div>
+
+          <!-- Ocean Texture & Relief Environment -->
+          <section class="mb-section" style="padding:10px;">
+            <h4 class="mb-section-title">🌊 해양 문양 · 해안 · 음영</h4>
+
+            <div class="mb-field">
+              <span class="mb-label">바다 수면 문양 스타일</span>
+              <select id="selectOceanStyle" class="mb-select" style="min-height:30px; padding:3px 7px;">
+                <optgroup label="기본 절차적 해양">
+                  <option value="watercolor" selected>잉카네이트 수채 해류 (자연스러움)</option>
+                  <option value="bathymetry">심해 수심도 그라데이션</option>
+                  <option value="vintage_waves">고지도 잔물결 해칭</option>
+                  <option value="clean">매끈한 실크 수면</option>
+                </optgroup>
+                <optgroup label="CyberTroll 텍스처 해양">
+                  <option value="ct_ocean_foam">청록 파도 물보라 (CyberTroll 1)</option>
+                  <option value="ct_ocean_azure">깊은 푸른 대양 (CyberTroll 2)</option>
+                  <option value="ct_ocean_storm">북해 폭풍 물결 (CyberTroll 3)</option>
+                  <option value="ct_ocean_mist">안개 낀 회청 해역 (CyberTroll 4)</option>
+                  <option value="ct_ocean_pelagic">구름 그림자 대양 (CyberTroll 5)</option>
+                  <option value="ct_ocean_current">거친 해류 소용돌이 (CyberTroll 6)</option>
+                </optgroup>
+              </select>
+            </div>
+
+            <div class="mb-field">
+              <div class="mb-field-row">
+                <span class="mb-label">해수면 높이 (Sea Level)</span>
+                <span id="lblSeaLevel" class="mb-val">0.40</span>
+              </div>
+              <input id="sliderSeaLevel" class="ik-slider" type="range" min="0.18" max="0.68" step="0.01" value="0.40" />
+            </div>
+
+            <div class="mb-field">
+              <div class="mb-field-row">
+                <span class="mb-label">2.5D 입체 산악 음영 (Hillshade)</span>
+                <span id="lblHillshade" class="mb-val">75%</span>
+              </div>
+              <input id="sliderHillshade" class="ik-slider" type="range" min="0" max="130" value="75" />
+            </div>
+
+            <div class="mb-field">
+              <div class="mb-field-row">
+                <span class="mb-label">태양 광원 방위각</span>
+                <span id="lblSunAngle" class="mb-val">315°</span>
+              </div>
+              <input id="sliderSunAngle" class="ik-slider" type="range" min="0" max="360" value="315" />
+            </div>
+
+            <label class="mb-toggle-row">
+              <span class="mb-label">대륙붕 얕은 바다 후광</span>
+              <span class="mb-switch">
+                <input id="chkShallowGlow" type="checkbox" checked />
+                <span class="mb-switch-track"></span>
+              </span>
+            </label>
+
+            <label class="mb-toggle-row">
+              <span class="mb-label">해안선 잔물결 파문 (Ripples)</span>
+              <span class="mb-switch">
+                <input id="chkShoreRipples" type="checkbox" checked />
+                <span class="mb-switch-track"></span>
+              </span>
+            </label>
+
+            <label class="mb-toggle-row">
+              <span class="mb-label">지도 외곽 액자 프레임 & 나침반</span>
+              <span class="mb-switch">
+                <input id="chkMapFrame" type="checkbox" checked />
+                <span class="mb-switch-track"></span>
+              </span>
+            </label>
+          </section>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ==================== Slim 28px Inkarnate Status & Zoom Footer ==================== -->
+    <footer class="ik-statusbar">
+      <div class="ik-statusbar-group">
+        <span id="statusToolLabel" style="color:var(--ik-gold); font-weight:700;">● 육지 추가 (+Add)</span>
+        <span>|</span>
+        <span id="statusCoords">좌표: (0.000, 0.000) · 수심</span>
+        <span>|</span>
+        <span id="statusLandRatio">육지 비율: 0.0% (빈 바다)</span>
+        <span>|</span>
+        <span id="statusAutoSave" style="color:#6ee7b7;">💾 자동 저장 대기</span>
+      </div>
+
+      <div class="ik-statusbar-group">
+        <button id="btnZoomOut" class="mb-icon-btn" style="width:22px; height:22px;">－</button>
+        <input id="zoomSlider" class="ik-slider" type="range" min="20" max="350" value="75" style="width:90px;" />
+        <button id="btnZoomIn" class="mb-icon-btn" style="width:22px; height:22px;">＋</button>
+        <span id="statusZoom" style="font-family:var(--font-mono); min-width:38px; text-align:right;">75%</span>
+        <button id="btnFitScreen" class="mb-btn sm" style="min-height:22px; padding:1px 8px;">Fit Screen</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== Optional Procedural Seed Generator Modal ==================== -->
+  <div id="seedModalBackdrop" class="mb-modal-backdrop">
+    <div class="mb-modal" style="max-width:440px;">
+      <div class="mb-modal-header">
+        <h3 class="mb-modal-title">🎲 보조 수식 지형 생성기 (선택 사항)</h3>
+        <button id="btnCloseSeedModal" class="mb-icon-btn">✕</button>
+      </div>
+      <div class="mb-modal-body">
+        <div class="mb-section-subtitle">
+          기본 시작은 <b>빈 바다</b>이며, 빠르게 군도·대륙 초안을 깔고 싶을 때만 아래 수식 생성기를 적용하세요.
+        </div>
+
+        <div class="mb-field">
+          <div class="mb-field-row">
+            <span class="mb-label">시드 번호 (Seed)</span>
+            <button id="btnRandSeedVal" class="mb-btn sm gold">랜덤 번호</button>
+          </div>
+          <input id="procSeedInput" class="mb-input" type="number" value="2026" />
+        </div>
+
+        <div class="mb-field">
+          <span class="mb-label">대륙 형태 프리셋</span>
+          <select id="procPresetSelect" class="mb-select">
+            <option value="continent" selected>초대륙 + 주변 반도/군도</option>
+            <option value="archipelago">다도해 군도 · 열도</option>
+            <option value="twin">동서 쌍둥이 대륙과 내해</option>
+            <option value="atoll">중앙 내해 환초 대륙</option>
+          </select>
+        </div>
+
+        <div class="mb-field">
+          <div class="mb-field-row">
+            <span class="mb-label">주파수 (Frequency)</span>
+            <span id="lblProcFreq" class="mb-val">2.3</span>
+          </div>
+          <input id="sliderProcFreq" class="ik-slider" type="range" min="1.0" max="5.0" step="0.1" value="2.3" />
+        </div>
+
+        <div class="mb-field">
+          <div class="mb-field-row">
+            <span class="mb-label">옥타브 디테일 (Octaves)</span>
+            <span id="lblProcOct" class="mb-val">6</span>
+          </div>
+          <input id="sliderProcOct" class="ik-slider" type="range" min="2" max="8" step="1" value="6" />
+        </div>
+      </div>
+      <div class="mb-modal-footer">
+        <button id="btnCancelSeedModal" class="mb-btn">취소</button>
+        <button id="btnApplyProcedural" class="mb-btn primary">이 수식으로 지형 생성</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Portal Town Creation Setup Modal ==================== -->
+  <div id="portalModalBackdrop" class="mb-modal-backdrop">
+    <div class="mb-modal" style="max-width:480px;">
+      <div class="mb-modal-header">
+        <h3 class="mb-modal-title">🌀 하위 타운 포털 핀 생성</h3>
+        <button id="btnClosePortalModal" class="mb-icon-btn">✕</button>
+      </div>
+      <div class="mb-modal-body">
+        <div class="mb-field-row" style="gap:8px;">
+          <div class="mb-field" style="flex:1;">
+            <span class="mb-label">하위 타운 / 거점 이름</span>
+            <input id="modalPortalName" class="mb-input" type="text" value="남부 삼각주 마을" />
+          </div>
+          <div class="mb-field" style="width:110px;">
+            <span class="mb-label">태그</span>
+            <input id="modalPortalTag" class="mb-input" type="text" value="마을" />
+          </div>
+        </div>
+
+        <div class="mb-field" style="margin-top:4px;">
+          <span class="mb-label" style="color:var(--ik-gold); font-weight:700;">타운 맵 초기 지형을 어떻게 시작할까요?</span>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:4px;">
+            <button id="btnChoicePortalFlat" type="button" class="ik-submode-btn active" style="min-height:86px; padding:10px;">
+              <span style="font-size:18px;">🌱</span>
+              <strong style="font-size:12.5px; color:var(--ik-text);">생으로 시작 (빈 평지)</strong>
+              <span style="font-size:10.5px; color:var(--ik-text-muted); text-align:center;">대륙 지형 없이 깨끗한 평지에서 새로 그림</span>
+            </button>
+
+            <button id="btnChoicePortalTerrain" type="button" class="ik-submode-btn" style="min-height:86px; padding:10px;">
+              <span style="font-size:18px;">🗺️</span>
+              <strong style="font-size:12.5px; color:var(--ik-text);">지형 기반으로 시작</strong>
+              <span style="font-size:10.5px; color:var(--ik-text-muted); text-align:center;">대륙에서 영역을 드래그 지정해 해안·강·산세를 계승</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Shown when 'Flat' is chosen -->
+        <div id="portalFlatScaleRow" class="mb-field" style="margin-top:4px;">
+          <span class="mb-label">빈 평지 기본 축척 설정</span>
+          <div class="mb-scale-pill" style="width:fit-content;">
+            <input id="modalFlatW" type="number" value="500" min="20" step="10" style="width:60px;" />
+            <span>×</span>
+            <input id="modalFlatH" type="number" value="375" min="20" step="10" style="width:60px;" />
+            <select id="modalFlatUnit">
+              <option value="m" selected>m</option>
+              <option value="km">km</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Shown when 'Terrain' is chosen -->
+        <div id="portalTerrainHintRow" class="mb-section-subtitle" style="display:none; line-height:1.5; background:var(--ik-bg-input); padding:9px; border-radius:6px; border:1px solid var(--ik-border);">
+          📐 <b>[대륙에서 영역 지정하기]</b>를 누르면 대륙 지도 위에서 원하는 사각 구역을 직접 드래그해 지정할 수 있으며, 선택한 범위의 실제 축척(m/km)과 해안선·강줄기가 타운 맵에 그대로 반영됩니다.
+        </div>
+      </div>
+
+      <div class="mb-modal-footer">
+        <button id="btnCancelPortalModal" class="mb-btn">취소</button>
+        <button id="btnCreateFlatPortalStay" class="mb-btn">핀만 찍어두기</button>
+        <button id="btnCreateFlatPortalGo" class="mb-btn gold">🏘️ 생성 후 타운 맵으로 이동 ➔</button>
+        <button id="btnStartTerrainCropMode" class="mb-btn primary" style="display:none;">📐 대륙에서 영역 지정하기 ➔</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sequential Local Script Loading (100% file:// Offline Compatible) -->
+  <script src="../shared/noise-math.js"></script>
+  <script src="../shared/asset-pack-textures.js"></script>
+  <script src="../shared/asset-pack-stamps.js"></script>
+  <script src="../shared/stamp-db.js"></script>
+  <script src="../shared/wsmap-bridge.js"></script>
+  <script src="./terrain-app.js"></script>
+</body>
+</html>

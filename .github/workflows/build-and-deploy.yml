@@ -1,0 +1,155 @@
+name: Build Apps & Deploy Offline PWA
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  # 1. GitHub Pages 오프라인 PWA 자동 배포 (아이패드 홈 화면 추가 & 안드로이드 Chrome 앱 설치용)
+  deploy-pwa-pages:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build clean web bundle (excluding userdata)
+        run: node scripts/build-web-dist.cjs
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/web
+
+      - name: Deploy to GitHub Pages
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  # 2. Windows PC 무설치 포터블 앱 패키지 (WorldStudio-PC-Portable.zip) 빌드
+  build-windows-portable:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile WorldStudio.exe launcher
+        shell: powershell
+        run: |
+          $csc = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          & $csc /nologo /target:winexe /optimize+ /out:"WorldStudio.exe" /win32icon:"launcher\app.ico" /r:System.dll,System.Drawing.dll,System.Windows.Forms.dll "launcher\WorldStudioApp.cs"
+
+      - name: Assemble clean portable folder & zip
+        shell: powershell
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          node scripts/build-web-dist.cjs
+          Compress-Archive -Path "dist\WorldStudio-PC-Portable\*" -DestinationPath "dist\WorldStudio-PC-Portable.zip" -Force
+
+      - name: Upload Windows Portable ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: WorldStudio-PC-Portable
+          path: dist/WorldStudio-PC-Portable.zip
+
+  # 3. 안드로이드 독립 설치 파일 (WorldStudio-Android.apk) 자동 빌드
+  build-android-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js & Java 21
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Capacitor & build Android APK
+        run: |
+          npm install
+          node scripts/build-web-dist.cjs
+          npx cap add android
+          node -e '
+            const fs = require("fs");
+            const mf = "android/app/src/main/AndroidManifest.xml";
+            let xml = fs.readFileSync(mf, "utf8");
+            if (!xml.includes("usesCleartextTraffic")) {
+              xml = xml.replace("<application", "<application android:usesCleartextTraffic=\"true\"");
+              fs.writeFileSync(mf, xml, "utf8");
+            }
+          '
+          npx cap sync android
+          cd android && chmod +x gradlew && ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../dist/WorldStudio-Android.apk
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: WorldStudio-Android-APK
+          path: dist/WorldStudio-Android.apk
+
+  # 4. 아이패드 사이드로딩용 무서명 앱 패키지 (WorldStudio-iPad-Unsigned.ipa) 빌드
+  build-ipad-ipa:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build unsigned iPad IPA (AltStore / SideStore 호환)
+        run: |
+          npm install
+          node scripts/build-web-dist.cjs
+          npx cap add ios
+          npx cap sync ios
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -derivedDataPath ios/build CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO
+          mkdir -p ios/Payload
+          cp -r ios/build/Build/Products/Release-iphoneos/App.app ios/Payload/App.app
+          cd ios && zip -qr ../dist/WorldStudio-iPad-Unsigned.ipa Payload
+
+      - name: Upload iPad Unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: WorldStudio-iPad-IPA
+          path: dist/WorldStudio-iPad-Unsigned.ipa
+
+  # 5. 태그(예: v1.0.0) 푸시 시 친구에게 바로 보낼 수 있는 GitHub Release 자동 생성
+  publish-release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build-windows-portable, build-android-apk, build-ipad-ipa]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download built artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-files
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release-files/WorldStudio-PC-Portable/WorldStudio-PC-Portable.zip
+            release-files/WorldStudio-Android-APK/WorldStudio-Android.apk
+            release-files/WorldStudio-iPad-IPA/WorldStudio-iPad-Unsigned.ipa

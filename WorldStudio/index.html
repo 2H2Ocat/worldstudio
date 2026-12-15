@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#161b26" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="WorldStudio" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <title>WorldStudio — 판타지 세계관 구축 스튜디오</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-app-screen="hub">
+  <!-- 전체 창 뒷배경 레이어 (참조 이미지 스타일 불투명 블러 풍경 / 밝은 배경 / 검정 배경 전환) -->
+  <div id="app-backdrop-layer" class="app-backdrop-layer" aria-hidden="true">
+    <div id="app-backdrop-photo" class="app-backdrop-photo"></div>
+    <div id="app-backdrop-veil" class="app-backdrop-veil"></div>
+  </div>
+
+  <!-- [첫 시작 메인 화면] 만든 세계관 목록 허브 (친구 배포 시 빈 상태에서 새로 만들기 안내) -->
+  <section id="world-hub-screen" class="world-hub-screen" aria-label="만든 세계관 목록">
+    <header class="world-hub-header">
+      <div class="world-hub-brand">
+        <div class="brand-mark is-lg" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M3.6 9h16.8M3.6 15h16.8"></path>
+            <path d="M12 3a14.5 14.5 0 0 0 0 18 14.5 14.5 0 0 0 0-18z"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="world-hub-title">WorldStudio</h1>
+          <p class="world-hub-subtitle">만든 세계관 보관함 · 오프라인 로컬 구동 및 Wi-Fi 자동 동기화</p>
+        </div>
+      </div>
+
+      <div class="world-hub-actions">
+        <button type="button" id="btn-hub-pwa-install" class="btn btn-primary btn-sm" hidden title="이 기기에 독립 앱으로 설치">
+          <span data-icon="download"></span>
+          <span>앱 설치</span>
+        </button>
+        <button type="button" id="btn-hub-lan-sync" class="btn btn-sm lan-status-btn" title="같은 와이파이 자동 동기화 연결 및 설정">
+          <span class="lan-status-dot" id="hub-lan-dot"></span>
+          <span id="hub-lan-label">Wi-Fi 동기화</span>
+        </button>
+        <button type="button" id="btn-hub-open-mapbuilder" class="btn btn-sm hide-on-phone" title="내장 MapBuilder 지도 제작 툴 열기 (PC · 아이패드)">
+          <span data-icon="map"></span>
+          <span>MapBuilder</span>
+        </button>
+        <button type="button" id="btn-hub-import-file" class="btn btn-sm" title="외부 .wstudio 또는 .json 세계관 파일 불러오기">
+          <span data-icon="upload"></span>
+          <span>파일 불러오기</span>
+        </button>
+        <button type="button" id="btn-hub-theme" class="btn btn-ghost btn-sm" title="배경 테마 설정">
+          <span data-icon="image"></span>
+          <span>배경</span>
+        </button>
+        <button type="button" id="btn-hub-create-world" class="btn btn-primary btn-sm">
+          <span data-icon="plus"></span>
+          <span>새 세계관 만들기</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="world-hub-body" id="world-hub-list-slot"></div>
+  </section>
+
+  <!-- 앱 내부 통합 MapBuilder 오버레이 드로어 (PC · 안드로이드 APK · 아이패드 앱 공통 내장 구동) -->
+  <div id="mapbuilder-studio-overlay" class="mapbuilder-studio-overlay" hidden>
+    <header class="mapbuilder-overlay-bar">
+      <div class="mapbuilder-overlay-left">
+        <button type="button" id="btn-close-mapbuilder-overlay" class="btn btn-primary btn-sm">
+          &larr; WorldStudio로 돌아가기
+        </button>
+        <span class="mapbuilder-overlay-target" id="mapbuilder-overlay-target-label">내장 MapBuilder 지도 제작실</span>
+      </div>
+      <div class="mapbuilder-overlay-right">
+        <button type="button" id="btn-popout-mapbuilder" class="btn btn-ghost btn-sm desktop-only-flex" title="PC 듀얼 모니터용 별도 창으로 띄우기">새 창으로 분리</button>
+      </div>
+    </header>
+    <iframe id="mapbuilder-studio-iframe" class="mapbuilder-studio-iframe" title="MapBuilder Suite"></iframe>
+  </div>
+
+  <div id="app-root" class="app-shell">
+    <!-- 상단 헤더 바 (PC 메인 탭 바 + 프로젝트 상태 + 동기화 도구) -->
+    <header class="top-header" role="banner">
+      <div class="header-brand">
+        <button type="button" id="btn-back-to-hub" class="btn btn-ghost btn-sm hub-back-pill" title="만든 세계관 목록으로 돌아가기">
+          <span data-icon="layers"></span>
+          <span class="hub-back-text">세계관 목록</span>
+        </button>
+        <div class="brand-title-group">
+          <button type="button" id="btn-edit-project-title" class="project-title-btn" title="클릭하여 세계관 프로젝트 이름 변경">
+            <span id="project-title-text">새 판타지 세계관</span>
+            <svg class="edit-hint-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+            </svg>
+          </button>
+          <div class="save-indicator" id="save-indicator" aria-live="polite">
+            <span class="save-dot" id="save-dot"></span>
+            <span id="save-status-text">로컬 자동 저장 대기</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PC 상단 6대 창 전환 네비게이션 -->
+      <nav class="desktop-tabs" aria-label="메인 창 전환 (PC)">
+        <button type="button" class="nav-tab is-active" data-tab-target="map">
+          <span class="nav-tab-icon" data-icon="map"></span>
+          <span class="nav-tab-label">세계 지도</span>
+          <span class="nav-tab-count" data-count-for="map">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab-target="graph">
+          <span class="nav-tab-icon" data-icon="users"></span>
+          <span class="nav-tab-label">등장인물·단체</span>
+          <span class="nav-tab-count" data-count-for="graph">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab-target="codex">
+          <span class="nav-tab-icon" data-icon="book"></span>
+          <span class="nav-tab-label">사전·설정</span>
+          <span class="nav-tab-count" data-count-for="codex">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab-target="timeline">
+          <span class="nav-tab-icon" data-icon="clock"></span>
+          <span class="nav-tab-label">줄거리·연표</span>
+          <span class="nav-tab-count" data-count-for="timeline">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab-target="foreshadow">
+          <span class="nav-tab-icon" data-icon="spark"></span>
+          <span class="nav-tab-label">복선</span>
+          <span class="nav-tab-count" data-count-for="foreshadow">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab-target="music">
+          <span class="nav-tab-icon" data-icon="music"></span>
+          <span class="nav-tab-label">음악·모티프</span>
+          <span class="nav-tab-count" data-count-for="music">0</span>
+        </button>
+      </nav>
+
+      <!-- 우측 액션 영역 (배경 테마 · 시대 스냅샷 · 빠른 작성 · Wi-Fi/파일 동기화) -->
+      <div class="header-actions">
+        <button type="button" id="btn-header-lan-sync" class="btn btn-ghost btn-sm lan-status-btn" title="같은 와이파이 자동 동기화 상태 및 기기 페어링">
+          <span class="lan-status-dot" id="header-lan-dot"></span>
+          <span id="header-lan-label" class="action-btn-text">동기화</span>
+        </button>
+        <button type="button" id="btn-open-theme-modal" class="btn btn-ghost btn-sm" title="배경 이미지 · 밝은/검정 배경 및 불투명도 설정">
+          <span data-icon="image"></span>
+          <span class="action-btn-text">배경</span>
+        </button>
+        <button type="button" id="btn-open-era-modal" class="btn btn-ghost btn-sm" title="시대 / 버전 스냅샷 분기 및 비교">
+          <span data-icon="layers"></span>
+          <span id="active-era-label" class="action-btn-text">현재 시대</span>
+        </button>
+        <button type="button" id="btn-header-quick-create" class="btn btn-primary btn-sm desktop-only-flex" title="새 항목 빠른 작성">
+          <span data-icon="plus"></span>
+          <span>빠른 작성</span>
+        </button>
+        <button type="button" id="btn-open-sync-modal" class="btn btn-ghost btn-sm" title=".wstudio 파일 이동 · Wi-Fi 동기화 · Obsidian 마크다운 내보내기">
+          <span data-icon="database"></span>
+          <span class="action-btn-text">파일·백업</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 메인 작업 스테이지: 5대 독립 창 컨테이너 -->
+    <main id="app-stage" class="app-stage" role="main">
+      <!-- [창 1] 다중 계층 세계 지도 -->
+      <section id="window-map" class="studio-window is-active" data-window="map" aria-label="세계 지도 창">
+        <div class="window-shell-placeholder" data-shell-for="map">
+          <div class="shell-badge">WINDOW 01 · SHELL READY</div>
+          <div class="shell-icon-wrap" data-icon="map"></div>
+          <h2 class="shell-title">세계 지도 창</h2>
+          <p class="shell-desc">
+            20,000 × 15,000 km 거대 스케일 측정 자·격자, 해상도 독립 비율 좌표계(0.0~1.0),<br />
+            4대 레이어 폴리곤 영역 및 다단계 세부 지도(Sub-map) 포털이 배치될 빈 창 컨테이너입니다.
+          </p>
+          <div class="shell-meta-row">
+            <span>담당 모듈: <code>part1-map.js</code></span>
+            <span>현재 등록 거점: <strong data-stat="pins">0</strong>개</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- [창 2] 등장인물 · 단체 상관관계도 -->
+      <section id="window-graph" class="studio-window" data-window="graph" aria-label="등장인물 및 단체 창">
+        <div class="window-shell-placeholder" data-shell-for="graph">
+          <div class="shell-badge">WINDOW 02 · SHELL READY</div>
+          <div class="shell-icon-wrap" data-icon="users"></div>
+          <h2 class="shell-title">등장인물 · 단체 상관관계도 창</h2>
+          <p class="shell-desc">
+            인물 간 / 단체 간 분리 스위치, 원형 노드(호버·1회 탭 요약 / 더블클릭·더블탭 상세 시트),<br />
+            방향·스타일 관계선, 우측 상단 집단 필터 및 선택적 현재 위치 연동이 배치될 빈 창 컨테이너입니다.
+          </p>
+          <div class="shell-meta-row">
+            <span>담당 모듈: <code>part2-graph.js</code></span>
+            <span>현재 등록 인물/단체: <strong data-stat="entities">0</strong>개</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- [창 3] 책 스타일 세계관 대사전 -->
+      <section id="window-codex" class="studio-window" data-window="codex" aria-label="세계관 사전 및 설정 창">
+        <div class="window-shell-placeholder" data-shell-for="codex">
+          <div class="shell-badge">WINDOW 03 · SHELL READY</div>
+          <div class="shell-icon-wrap" data-icon="book"></div>
+          <h2 class="shell-title">사전 · 설정 아카이브 북 창</h2>
+          <p class="shell-desc">
+            용어·마법·생물·생태·문화 및 사용자 정의 책갈피 인덱스와 함께,<br />
+            문서가 늘어날수록 페이지 수와 책배(Spine) 두께 게이지가 두꺼워지는 양장본 사전 빈 창 컨테이너입니다.
+          </p>
+          <div class="shell-meta-row">
+            <span>담당 모듈: <code>part3-codex.js</code></span>
+            <span>현재 등록 설정 문서: <strong data-stat="codex">0</strong>쪽</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- [창 4] 줄거리 · 연표 타임라인 -->
+      <section id="window-timeline" class="studio-window" data-window="timeline" aria-label="줄거리 및 연표 창">
+        <div class="window-shell-placeholder" data-shell-for="timeline">
+          <div class="shell-badge">WINDOW 04 · SHELL READY</div>
+          <div class="shell-icon-wrap" data-icon="clock"></div>
+          <h2 class="shell-title">줄거리 · 연표 창</h2>
+          <p class="shell-desc">
+            판 이동·기후 대격변 같은 거시 세계사 연표부터 캐릭터 과거사,<br />
+            본편 에피소드(Chapter) 진행 흐름까지 시간축과 분류 필터로 열람하는 빈 창 컨테이너입니다.
+          </p>
+          <div class="shell-meta-row">
+            <span>담당 모듈: <code>part4-narrative.js</code></span>
+            <span>현재 등록 연표·에피소드: <strong data-stat="timeline">0</strong>건</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- [창 5] 독립 복선 전용 수첩 -->
+      <section id="window-foreshadow" class="studio-window" data-window="foreshadow" aria-label="독립 복선 수첩 창">
+        <div class="window-shell-placeholder" data-shell-for="foreshadow">
+          <div class="shell-badge">WINDOW 05 · SHELL READY</div>
+          <div class="shell-icon-wrap" data-icon="spark"></div>
+          <h2 class="shell-title">독립 복선 수첩 창</h2>
+          <p class="shell-desc">
+            캐릭터 시트와 완전히 분리된 복선 전용 관리 공간으로,<br />
+            [미회수] · [진행 중] · [회수 완료] 상태 필터와 @멘션 추적이 구현될 빈 창 컨테이너입니다.
+          </p>
+          <div class="shell-meta-row">
+            <span>담당 모듈: <code>part4-narrative.js</code></span>
+            <span>현재 등록 복선 카드: <strong data-stat="foreshadow">0</strong>건</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- [창 6] 음악 · 라이트모티프 스튜디오 -->
+      <section id="window-music" class="studio-window" data-window="music" aria-label="음악 및 모티프 스튜디오 창">
+        <div class="window-shell-placeholder" data-shell-for="music">
+          <div class="shell-badge">WINDOW 06 · SHELL READY</div>
+          <div class="shell-icon-wrap" data-icon="music"></div>
+          <h2 class="shell-title">음악 · 라이트모티프 스튜디오 창</h2>
+          <p class="shell-desc">
+            모티프 DNA 카드와 완성 BGM 트랙 2계층 구조, 로컬 오디오 재생기,<br />
+            타임스탬프 구간 변주 태깅 및 모티프 매트릭스(교차표)가 배치될 빈 창 컨테이너입니다.
+          </p>
+          <div class="shell-meta-row">
+            <span>담당 모듈: <code>part5-music.js</code></span>
+            <span>현재 등록 모티프·트랙: <strong data-stat="music">0</strong>건</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 안드로이드/모바일 우선 [+ 빠른 작성] 플로팅 버튼 (FAB) -->
+    <button type="button" id="fab-quick-create" class="fab-quick-create" aria-label="빠른 작성 열기">
+      <span class="fab-icon" data-icon="plus"></span>
+      <span class="fab-label">빠른 작성</span>
+    </button>
+
+    <!-- 안드로이드/모바일 하단 고정 6탭 바 -->
+    <nav class="mobile-bottom-nav" aria-label="메인 창 전환 (모바일)">
+      <button type="button" class="mobile-tab is-active" data-tab-target="map">
+        <span class="mobile-tab-icon" data-icon="map"></span>
+        <span class="mobile-tab-label">지도</span>
+      </button>
+      <button type="button" class="mobile-tab" data-tab-target="graph">
+        <span class="mobile-tab-icon" data-icon="users"></span>
+        <span class="mobile-tab-label">인물·단체</span>
+      </button>
+      <button type="button" class="mobile-tab" data-tab-target="codex">
+        <span class="mobile-tab-icon" data-icon="book"></span>
+        <span class="mobile-tab-label">사전·설정</span>
+      </button>
+      <button type="button" class="mobile-tab" data-tab-target="timeline">
+        <span class="mobile-tab-icon" data-icon="clock"></span>
+        <span class="mobile-tab-label">줄거리·연표</span>
+      </button>
+      <button type="button" class="mobile-tab" data-tab-target="foreshadow">
+        <span class="mobile-tab-icon" data-icon="spark"></span>
+        <span class="mobile-tab-label">복선</span>
+      </button>
+      <button type="button" class="mobile-tab" data-tab-target="music">
+        <span class="mobile-tab-icon" data-icon="music"></span>
+        <span class="mobile-tab-label">음악·모티프</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 전역 @멘션 입력 자동완성 팝업 (최대 4개 노출 + 스크롤) -->
+  <div id="global-mention-popup" class="mention-suggest-popup" role="listbox" hidden></div>
+
+  <!-- 공통 플로팅 요약 툴팁 컨테이너 (마우스 호버 / 모바일 1회 탭 대응) -->
+  <div id="global-tooltip" class="floating-tooltip" role="tooltip" hidden></div>
+
+  <!-- 공통 모달 컨테이너 -->
+  <div id="global-modal-backdrop" class="modal-backdrop" hidden>
+    <div id="global-modal-dialog" class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="global-modal-title">
+      <header class="modal-header">
+        <div class="modal-heading-wrap">
+          <h3 id="global-modal-title" class="modal-title">상세 창</h3>
+          <p id="global-modal-subtitle" class="modal-subtitle" hidden></p>
+        </div>
+        <button type="button" id="btn-close-modal" class="icon-btn" aria-label="창 닫기">
+          <span data-icon="close"></span>
+        </button>
+      </header>
+      <div id="global-modal-body" class="modal-body"></div>
+      <footer id="global-modal-footer" class="modal-footer" hidden></footer>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 스택 -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- 숨김 .wstudio / .json 세계관 파일 열기 입력창 (PC · 안드로이드 · 아이패드 파일 앱 호환) -->
+  <input type="file" id="hidden-json-file-input" accept=".wstudio,.json,application/json,application/octet-stream,text/plain" hidden />
+  <!-- 숨김 MapBuilder 번들(.wsmap.json) 열기 입력창 -->
+  <input type="file" id="hidden-wsmap-file-input" accept=".json,.wsmap.json,application/json,text/plain" hidden />
+
+  <!-- 로컬 CORS 회피 표준 스크립트 순차 로드 (ES Module 및 외부 CDN 미사용) -->
+  <script src="core.js"></script>
+  <script src="part1-map.js"></script>
+  <script src="part2-graph.js"></script>
+  <script src="part3-codex.js"></script>
+  <script src="part4-narrative.js"></script>
+  <script src="part5-music.js"></script>
+</body>
+</html>
