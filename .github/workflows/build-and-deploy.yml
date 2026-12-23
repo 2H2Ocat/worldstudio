@@ -15,6 +15,9 @@ jobs:
   # 1. GitHub Pages 오프라인 PWA 자동 배포 (아이패드 홈 화면 추가 & 안드로이드 Chrome 앱 설치용)
   deploy-pwa-pages:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -23,6 +26,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
 
       - name: Build clean web bundle (excluding userdata)
         run: node scripts/build-web-dist.cjs
@@ -79,9 +85,6 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Capacitor & build Android APK
         run: |
           npm install
@@ -124,7 +127,7 @@ jobs:
           node scripts/build-web-dist.cjs
           npx cap add ios
           npx cap sync ios
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -derivedDataPath ios/build CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release -sdk iphoneos -derivedDataPath ios/build CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO
           mkdir -p ios/Payload
           cp -r ios/build/Build/Products/Release-iphoneos/App.app ios/Payload/App.app
           cd ios && zip -qr ../dist/WorldStudio-iPad-Unsigned.ipa Payload
